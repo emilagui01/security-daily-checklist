@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security daily checklist</title>
+<meta name="claude:search" content="A compact daily checklist for an entry level security analyst whose detections are handled by a managed EDR team. You check the managed team's hub and messages, sensor coverage and a vulnerability dashboard, track findings with suggested urgency, and build a daily report you can export as PDF, HTML, CSV or Markdown. Weekly tabs cover Patch Tuesday and end of life cleanup, plus an alert triage section. Dark holographic HUD look with glowing cyan lines.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#050b14">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Rajdhani;src:url(Rajdhani-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:Rajdhani;src:url(Rajdhani-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Titillium Web";src:url(TitilliumWeb-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Titillium Web";src:url(TitilliumWeb-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"Share Tech Mono";src:url(ShareTechMono-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+:root{color-scheme:dark;--bg:#050b14;--ink:#d6f3ff;--mute:#7fa3b8;--line:rgba(56,214,255,.15);--mist:rgba(56,214,255,.06);--sig:#38d6ff;--link:#5fe0ff;--red:#ff4d5e;--amb:#ffb347;--grn:#4fd69a;--dark:#031018;--f:"Titillium Web",system-ui,-apple-system,"Segoe UI",sans-serif;--h:Rajdhani,"Titillium Web",system-ui,sans-serif;--m:"Share Tech Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background-color:var(--bg);color:var(--ink);font:15px/1.45 var(--f);overflow-x:clip;background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(56,214,255,.16),transparent 70%),linear-gradient(rgba(56,214,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(56,214,255,.045) 1px,transparent 1px);background-size:100% 100%,28px 28px,28px 28px}
+h1,h2,h3{font-family:var(--h);font-weight:700;line-height:1.1;margin:0;text-transform:uppercase;letter-spacing:.05em}
+h2{font-size:clamp(19px,2.6vw,24px);color:var(--sig);text-shadow:0 0 12px rgba(56,214,255,.55);display:flex;align-items:center;gap:10px}h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(56,214,255,.7),transparent)}
+h3{font-size:15px;margin:14px 0 6px;color:#9fe9ff}a{color:var(--link)}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:max(3vw,16px)}
+code{font-family:var(--m);font-size:13px;overflow-wrap:anywhere}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;width:100%;padding:5px 9px;border:1px solid rgba(56,214,255,.22);border-radius:2px;background:rgba(6,16,28,.9);min-height:36px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sig);box-shadow:0 0 0 1px var(--sig),0 0 10px rgba(56,214,255,.35)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:19px;height:19px;min-height:0;padding:0;margin:0;border:1.5px solid var(--sig);border-radius:2px;background:rgba(56,214,255,.06);display:inline-grid;place-content:center;cursor:pointer;flex:none}
+input[type=checkbox]::after{content:"";width:9px;height:5px;border:solid var(--dark);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg);opacity:0}
+input[type=checkbox]:checked{background:var(--sig);box-shadow:0 0 8px rgba(56,214,255,.6)}input[type=checkbox]:checked::after{opacity:1}
+:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.btn{min-height:36px;padding:6px 12px;border-radius:2px;border:1px solid var(--sig);background:var(--sig);color:var(--dark);font-family:var(--h);font-weight:700;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;box-shadow:0 0 12px rgba(56,214,255,.3)}
+.btn.ghost{background:rgba(56,214,255,.05);border-color:rgba(56,214,255,.4);color:var(--sig);box-shadow:none}.btn.sm{min-height:32px;padding:3px 10px;font-size:14px}
+.small{font-size:13px;color:var(--mute)}
+.notips .step p,.notips .step>div>div,.notips .step code,.notips .tq .hint,.notips .lead,.notips .call:not(.danger){display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(180deg,#0a1d31,#061321);border-bottom:1px solid rgba(56,214,255,.45);box-shadow:0 1px 14px rgba(56,214,255,.2);padding-block:7px 8px}
+.tg{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
+.top h1{font-size:17px;line-height:1.25;letter-spacing:.04em;white-space:nowrap;color:var(--sig);text-shadow:0 0 10px rgba(56,214,255,.6);display:flex;align-items:center;gap:7px}
+@media(max-width:430px){.top h1 .hw{display:none}}
+.ring{width:22px;height:22px;flex:none;color:var(--sig)}
+.sweep{transform-origin:20px 20px;animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.clk{font-family:var(--m);font-size:12.5px;white-space:nowrap;text-align:right}
+#clock{font-size:16px;color:var(--sig);text-shadow:0 0 8px rgba(56,214,255,.6)}
+@media(max-width:480px){.tg{align-items:center}.clk{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;font-size:12px}.clk .dot{display:none}#clock{font-size:15px}.loc2{display:none}}
+.stats{display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px;margin-top:5px;font-family:var(--h);font-size:14px;letter-spacing:.02em}
+.cur{display:flex;align-items:center;gap:6px;flex:1 1 100px}
+.bar{flex:1 1 40px;max-width:140px;height:5px;border-radius:3px;background:rgba(56,214,255,.15);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--sig);box-shadow:0 0 8px var(--sig)}
+.bandbtn{min-height:26px;padding:1px 9px;border:0;border-radius:2px;background:var(--sig);color:var(--dark);font-family:var(--h);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="tg">
+      <h1><svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="2 3"/><circle cx="20" cy="20" r="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75"/><path class="sweep" d="M20 2a18 18 0 0 1 18 18" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="20" r="4" fill="currentColor"/></svg><span><span class="hw">Security </span>daily checklist</span></h1>
+      <div class="clk"><span><span id="clock">--:--:--</span> UTC</span><span class="loc"><span class="dot"> · </span><span id="local"></span></span></div>
+    </div>
+    <div class="stats">
+      <span id="dayWrap" hidden>Started <b id="st-start"></b></span><button class="bandbtn" id="startDay" data-act="startDay">Start day</button>
+      <span><b id="st-open">0</b> open findings</span>
+      <span class="cur">Daily <span class="bar"><i id="bar"></i></span><small id="st-pct">0%</small></span>
+    </div>
+  </div>
+</header>
+
+<style>
+nav{background:rgba(5,11,20,.94);border-bottom:1px solid rgba(56,214,255,.25)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+#tabs{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding-block:6px}
+#tabs button{min-height:30px;padding:3px 7px;border:1px solid rgba(56,214,255,.28);border-radius:2px;background:rgba(56,214,255,.04);color:#9fd8ee;font-family:var(--h);font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;white-space:nowrap}
+#tabs button[aria-selected=true]{background:var(--sig);border-color:var(--sig);color:var(--dark);box-shadow:0 0 12px rgba(56,214,255,.5)}
+#tabs small{font-weight:500;opacity:.65;margin-left:3px;font-size:13px;font-variant-numeric:tabular-nums}
+#tabs .sep{width:1px;height:20px;background:rgba(56,214,255,.25);margin-inline:3px}
+#tabs .sep:first-child{display:none}
+#tabs button.g-week{border-color:rgba(255,179,71,.38);color:#ffd59a;background:rgba(255,179,71,.05)}
+#tabs button.g-week[aria-selected=true]{background:#ffb347;border-color:#ffb347;color:#1a1206;box-shadow:0 0 12px rgba(255,179,71,.5)}
+#tabs button.g-alert{border-color:rgba(255,107,129,.38);color:#ffb3bf;background:rgba(255,107,129,.05)}
+#tabs button.g-alert[aria-selected=true]{background:#ff6b81;border-color:#ff6b81;color:#1a0609;box-shadow:0 0 12px rgba(255,107,129,.5)}
+#tabs button.g-ref{border-color:rgba(159,179,200,.35);color:#c5d3e0;background:rgba(159,179,200,.05)}
+#tabs button.g-ref[aria-selected=true]{background:#9fb3c8;border-color:#9fb3c8;color:#0b1520;box-shadow:none}
+.glab{font-family:var(--h);font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;padding:0 3px 0 8px}
+.glab:first-child{padding-left:0}
+@media(min-width:900px){#tabs button.g-alert{margin-left:8px}}.glab.g-day{color:var(--sig)}.glab.g-week{color:#ffb347}
+@media(max-width:899px){.glab{display:none}}
+@media(max-width:899px){#tabs .sep{display:none}}
+@media(max-width:600px){#tabs small{display:none}}
+.stale{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:7px 0;font-size:14px;color:var(--amb)}
+</style>
+<nav aria-label="Checklist sections"><div class="wrap" id="tabs" role="tablist"></div></nav>
+<div class="wrap stale" id="stale" hidden><span id="staleTxt"></span><button class="btn sm" data-act="newDay">Save it and start today</button></div>
+
+<style>
+main{padding-block:10px 4px}
+.g-day{--acc:#38d6ff;--accR:56,214,255}.g-week{--acc:#ffb347;--accR:255,179,71}.g-alert{--acc:#ff6b81;--accR:255,107,129}.g-ref{--acc:#9fb3c8;--accR:159,179,200}
+.panel::before{content:"";display:block;height:2px;margin-bottom:9px;background:linear-gradient(90deg,var(--acc),transparent 80%);box-shadow:0 0 8px rgba(var(--accR),.5)}
+.panel h2{color:var(--acc);text-shadow:0 0 12px rgba(var(--accR),.55)}
+.panel h2::after{background:linear-gradient(90deg,rgba(var(--accR),.7),transparent)}
+.scope{flex:none;font-size:12px;letter-spacing:.1em;line-height:1.5;padding:1px 7px;border:1px solid var(--acc);border-radius:2px;background:rgba(var(--accR),.12);text-shadow:none}
+.panel input[type=checkbox]{border-color:var(--acc);background:rgba(var(--accR),.06)}
+.panel input[type=checkbox]:checked{background:var(--acc);box-shadow:0 0 8px rgba(var(--accR),.6)}
+.panel .step.done label{text-decoration-color:var(--acc)}
+.panel .btn{background:var(--acc);border-color:var(--acc);box-shadow:0 0 12px rgba(var(--accR),.3)}
+.panel .btn.ghost{background:rgba(var(--accR),.05);border-color:rgba(var(--accR),.4);color:var(--acc);box-shadow:none}
+.panel .opts button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);box-shadow:0 0 10px rgba(var(--accR),.45)}
+.panel .opts button.st-act[aria-pressed=true]{background:var(--amb);border-color:var(--amb);box-shadow:0 0 10px rgba(255,179,71,.45)}
+.panel .call:not(.warn):not(.danger),.panel .band2:not(.warn){--c:var(--acc);background-color:rgba(var(--accR),.05);border-color:rgba(var(--accR),.18)}
+.panel .band2:not(.warn) .big{color:var(--acc)}
+.wk{margin:2px 0 4px;font-family:var(--h);font-weight:600;font-size:14.5px;letter-spacing:.02em;color:var(--acc)}
+.wk .wkold{color:var(--amb)}
+.lead{font-size:13.5px;line-height:1.4;max-width:80ch;color:var(--mute);margin:2px 0 8px}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 4px;padding:7px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.step>input[type=checkbox]{margin:1px 0 0 1px}
+.step label{font-family:var(--h);font-weight:600;font-size:16.5px;line-height:1.25;letter-spacing:.01em;cursor:pointer;display:block}
+.step.done label{color:#4f7d92;text-decoration:line-through;text-decoration-color:var(--sig);text-decoration-thickness:2px}
+.step p{margin:1px 0 0;color:var(--mute);font-size:13.5px;line-height:1.4}
+.step p.whyt{color:var(--ink);background:rgba(56,214,255,.07);border:1px solid rgba(56,214,255,.2);border-radius:2px;padding:6px 8px;margin-top:4px}
+.why{border:0;background:none;padding:0 2px;color:var(--link);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.step code{display:inline-block;margin-top:3px;background:rgba(56,214,255,.08);color:#8fe6ff;padding:1px 6px;border-radius:2px}
+.step a{display:inline-block;margin:2px 12px 0 0;font-weight:600;font-size:13.5px}
+summary{cursor:pointer;font-family:var(--h);font-weight:600;color:var(--link);font-size:14.5px;padding-block:3px}
+.call,#verdict,.logbox,.box,.mitre article,.band2,.tools li{--c:rgba(56,214,255,.85);border:1px solid rgba(56,214,255,.16);border-radius:2px;background-color:rgba(56,214,255,.05);background-image:linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c));background-size:10px 2px,2px 10px,10px 2px,2px 10px,10px 2px,2px 10px,10px 2px,2px 10px;background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;background-repeat:no-repeat}
+.call{padding:7px 10px;margin:10px 0;font-size:13.5px;line-height:1.4}
+.call.warn{--c:var(--amb);background-color:rgba(255,179,71,.07)}.call.danger{--c:var(--red);background-color:rgba(255,77,94,.08)}
+.call strong{margin-right:6px;font-family:var(--h);text-transform:uppercase;letter-spacing:.04em}
+.call ul{margin:3px 0 0;padding-left:18px}
+.mine{margin-top:12px;border-top:1px solid var(--line);padding-top:2px}
+.mine textarea{margin-top:4px;min-height:72px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:6px 10px}
+label.f{display:block;font-family:var(--h);font-weight:600;font-size:14px;letter-spacing:.02em;color:#9fd8ee}
+label.f input,label.f select,label.f textarea{margin-top:2px;font-family:var(--f);font-weight:400;letter-spacing:0;color:var(--ink)}
+label.f.wide{grid-column:1/-1}
+textarea{min-height:56px;resize:vertical}
+.out{font-family:var(--m);font-size:13px;background:rgba(3,10,18,.95);color:#8fe6ff;min-height:200px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.row input{flex:1 1 220px;width:auto}
+.row input[type=checkbox]{flex:none;width:19px}
+.empty{color:var(--mute);font-size:13.5px}
+.groups h3{margin-top:10px}
+.today{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0 8px}
+.today>span{font-family:var(--h);font-weight:600;font-size:14.5px;color:#9fd8ee}
+.opts{display:flex;flex-wrap:wrap;gap:5px}
+.opts button{min-height:30px;padding:2px 10px;border:1px solid rgba(56,214,255,.3);border-radius:2px;background:rgba(56,214,255,.04);color:#cdefff;font-size:13.5px;cursor:pointer}
+.opts button[aria-pressed=true]{background:var(--sig);border-color:var(--sig);color:var(--dark);font-weight:600;box-shadow:0 0 10px rgba(56,214,255,.45)}
+.opts button.st-act[aria-pressed=true]{background:var(--amb);border-color:var(--amb);box-shadow:0 0 10px rgba(255,179,71,.45)}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:6px 10px;margin:8px 0}
+.met input{font-family:var(--m)}
+.box{padding:8px 12px;margin:10px 0}
+.box h3{margin-top:4px}
+@media(min-width:900px){.cols .steps{columns:2;column-gap:32px}.groups{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}.side{position:sticky;top:52px}.side h3{margin-top:0}.side .out{min-height:340px;max-height:calc(100vh - 150px)}}
+</style>
+<main class="wrap">
+
+<style>
+.urg{list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:4px;font-size:13.5px}
+.urg li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2px 10px;padding:5px 9px;border:1px solid rgba(56,214,255,.14);border-radius:2px;background:rgba(56,214,255,.04)}
+.urg b{font-family:var(--h);font-size:14.5px}
+@media(max-width:560px){.urg li{grid-template-columns:minmax(0,1fr)}}
+.u{display:inline-block;font-family:var(--h);font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;padding:0 7px;border-radius:2px;border:1px solid currentColor;line-height:1.6}
+.u-urgent{color:var(--red)}.u-high{color:var(--amb)}.u-plan{color:#c9a6ff}.u-normal{color:var(--sig)}.u-low{color:var(--mute)}.u-none{color:#4f7d92}
+.find{border:1px solid rgba(56,214,255,.16);border-radius:2px;margin-bottom:6px;background:rgba(56,214,255,.03)}
+.find>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 9px;color:var(--ink);font-size:14.5px}
+.find>summary .fid{font-family:var(--m);font-size:14px;color:var(--sig)}
+.find>summary .fst{margin-left:auto;font-size:13px;color:var(--mute)}
+.fbody{padding:4px 9px 9px}
+.chk{display:flex;gap:7px;align-items:center;font-family:var(--h);font-weight:600;font-size:14px;color:#9fd8ee;min-height:32px}
+</style>
+
+<section class="panel g-day" id="p-hub" role="tabpanel" aria-labelledby="tab-hub">
+  <h2><span class="scope">Daily</span>Falcon Complete Hub</h2>
+  <p class="lead">If your org uses Falcon Complete, CrowdStrike's 24/7 team triages detections. Your first job each day is anything they need from you.</p>
+  <div class="today" data-today="hub"></div>
+  <div id="s-hub" class="cols"></div>
+  <label class="f" style="margin-top:8px">Today's notes<textarea id="dn-hub" data-dn="hub" placeholder="Escalations, prioritized actions, who you sent them to"></textarea></label>
+  <div class="call"><strong>A quiet day counts</strong>No escalations is a good day. Still mark it Normal so your report shows you checked.</div>
+  <details class="mine"><summary>My reference notes</summary><textarea id="n-hub" data-n="hub" placeholder="Menu paths and team rules. Saved in this browser only and never added to reports."></textarea></details>
+</section>
+
+<section class="panel g-day" id="p-messages" role="tabpanel" aria-labelledby="tab-messages" hidden>
+  <h2><span class="scope">Daily</span>Message Center</h2>
+  <p class="lead">Threads where the managed team is waiting on a reply from your side.</p>
+  <div class="today" data-today="messages"></div>
+  <div id="s-messages" class="cols"></div>
+  <label class="f" style="margin-top:8px">Today's notes<textarea id="dn-messages" data-dn="messages" placeholder="Thread topics and where each one stands"></textarea></label>
+  <details class="mine"><summary>My reference notes</summary><textarea id="n-messages" data-n="messages" placeholder="Saved in this browser only."></textarea></details>
+</section>
+
+<section class="panel g-day" id="p-coverage" role="tabpanel" aria-labelledby="tab-coverage" hidden>
+  <h2><span class="scope">Daily</span>Coverage</h2>
+  <p class="lead">Every machine should have a working sensor. A machine without one is invisible to your EDR.</p>
+  <div class="today" data-today="coverage"></div>
+  <div id="s-coverage" class="cols"></div>
+  <h3>Today's numbers</h3>
+  <div class="met" id="m-coverage"></div>
+  <label class="f">Today's notes<textarea id="dn-coverage" data-dn="coverage" placeholder="Which machines, who owns them, what you asked for"></textarea></label>
+  <details class="mine"><summary>My reference notes</summary><textarea id="n-coverage" data-n="coverage" placeholder="Saved in this browser only."></textarea></details>
+</section>
+
+<section class="panel g-day" id="p-exposure" role="tabpanel" aria-labelledby="tab-exposure" hidden>
+  <h2><span class="scope">Daily</span>Exposure</h2>
+  <p class="lead">Read your vulnerability dashboard in the same order every day, then decide what to do about each finding.</p>
+  <div class="today" data-today="exposure"></div>
+  <div id="s-exposure" class="groups"></div>
+  <h3>Decide urgency</h3>
+  <ul class="urg">
+    <li><b>Exploited, we run it, internet facing</b><span><span class="u u-urgent">Urgent</span> Tell your lead today. Fix ahead of the patch cycle and re-check daily.</span></li>
+    <li><b>Exploited, we run it, internal only</b><span><span class="u u-high">High</span> Tell your lead. Fix by the KEV due date or next patch cycle, whichever is first.</span></li>
+    <li><b>End of life, no patch coming</b><span><span class="u u-plan">Plan</span> Track it on Cleanup. Limit who can reach it until it's replaced.</span></li>
+    <li><b>Critical or high, not exploited</b><span><span class="u u-normal">Next cycle</span> Fix in the normal patch cycle. Bring it to the weekly call.</span></li>
+    <li><b>We don't run it</b><span><span class="u u-none">No action</span> Note it so nobody checks it again.</span></li>
+  </ul>
+  <p class="small">Adjust these to your team's policy.</p>
+  <h3>Today's numbers</h3>
+  <div class="met" id="m-exposure"></div>
+  <h3>Findings</h3>
+  <p class="small" style="margin:-2px 0 6px">Each finding gets a suggested urgency. Open and sent findings carry over to the next day and go into your report and weekly email.</p>
+  <div id="finds"></div>
+  <button class="btn ghost" data-act="addFind">Add a finding</button>
+  <label class="f" style="margin-top:10px">Today's notes<textarea id="dn-exposure" data-dn="exposure" placeholder="Anything else from the dashboard or sources"></textarea></label>
+  <details class="mine"><summary>My reference notes</summary><textarea id="n-exposure" data-n="exposure" placeholder="Saved in this browser only."></textarea></details>
+</section>
+
+<style>
+.paper{background:#f7fbfd;color:#1b2430;border-radius:3px;padding:14px 16px;font:14px/1.45 "Segoe UI",Arial,sans-serif;max-height:70vh;overflow:auto}
+.paper h1{font:700 22px/1.2 "Segoe UI",Arial,sans-serif;color:#0b1f33;text-transform:none;letter-spacing:0;margin:0 0 4px}
+.paper h2{font:700 16px/1.3 "Segoe UI",Arial,sans-serif;color:#0b6f8c;text-shadow:none;text-transform:none;letter-spacing:0;margin:14px 0 6px;display:block}
+.paper h2::after{display:none}
+.paper h3{font:600 14px/1.3 "Segoe UI",Arial,sans-serif;color:#0b1f33;text-transform:none;letter-spacing:0;margin:10px 0 4px}
+.paper .meta{color:#5a6672;margin:0 0 8px}
+.paper table{border-collapse:collapse;width:100%;margin:4px 0;font-size:12.5px}
+.paper th,.paper td{border:1px solid #cfd8e0;padding:4px 7px;text-align:left;vertical-align:top}
+.paper th{background:#e3eef4}
+.paper .s-ok{color:#1e7a3e;font-weight:600}.paper .s-act{color:#b42318;font-weight:600}.paper .s-na{color:#5a6672}
+.paper pre{white-space:pre-wrap;font:12.5px/1.4 Consolas,monospace;background:#eef3f6;padding:8px;border-radius:3px}
+.paper p{margin:4px 0}
+#hist{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+#hist li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+#hist li b{font-family:var(--h);font-size:15px}
+#hist .row{margin:0 0 0 auto}
+</style>
+<section class="panel g-day" id="p-report" role="tabpanel" aria-labelledby="tab-report" hidden>
+  <h2><span class="scope">Daily</span>Daily report</h2>
+  <p class="lead">Everything from today's checks lands here automatically: statuses, notes, numbers, findings and alerts. Add the rest, then export.</p>
+  <div class="split">
+    <div>
+      <div class="grid">
+        <label class="f">Report date<input type="date" id="r-date" data-day="date"></label>
+        <label class="f">Prepared by<input id="r-by" data-by="1" placeholder="Your name"></label>
+        <label class="f wide">Emails sent and to whom<textarea id="r-emails" data-day="emails" placeholder="Sent the Chrome update finding to the desktop team"></textarea></label>
+        <label class="f wide">Follow ups for tomorrow<textarea id="r-follow" data-day="follow" placeholder="Re-check offline sensors, waiting on server team reply"></textarea></label>
+        <label class="f wide">Other notes<textarea id="r-other" data-day="other" placeholder="Anything else worth keeping"></textarea></label>
+      </div>
+      <h3>Export</h3>
+      <div class="row" style="margin-top:0">
+        <button class="btn" data-act="expPDF">PDF</button>
+        <button class="btn ghost" data-act="expHTML">HTML</button>
+        <button class="btn ghost" data-act="expCSV">CSV</button>
+        <button class="btn ghost" data-act="expMD">Markdown</button>
+        <button class="btn ghost" data-act="expTXT">Text</button>
+        <button class="btn ghost" data-act="copyRep">Copy for BookStack</button>
+      </div>
+      <p class="small" style="margin-top:6px">PDF opens your print window: choose Save as PDF (or builds the file directly if the optional PDF library files are in the repo). HTML opens in any browser or pastes into BookStack. CSV opens in Excel for tracking over time. Markdown fits BookStack's Markdown editor. <span id="embedNote" hidden>If a save is blocked inside a preview, Copy works everywhere.</span></p>
+      <div class="row">
+        <button class="btn ghost" data-act="saveHist">Save to history</button>
+        <button class="btn ghost" data-act="newDay">Start a new day</button>
+      </div>
+      <p class="small" style="margin-top:4px">Start a new day saves today to history, clears the daily checks and notes, and keeps open findings.</p>
+      <h3>History</h3>
+      <ul id="hist"></ul>
+    </div>
+    <div class="side">
+      <h3>Preview</h3>
+      <div class="paper" id="preview"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.band2{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;padding:8px 12px;margin:4px 0 10px;font-size:14px}
+.band2 .big{font-family:var(--m);font-size:17px;color:var(--sig)}
+.band2.warn{--c:var(--amb);background-color:rgba(255,179,71,.07)}.band2.warn .big{color:var(--amb)}
+.lagin{display:inline-flex;align-items:center;gap:6px;font-family:var(--h);font-weight:600;font-size:14px;color:#9fd8ee}
+.lagin input{width:70px;font-family:var(--m)}
+#openList{list-style:none;padding:0;margin:0 0 6px;font-size:14px}
+#openList li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+</style>
+<section class="panel g-week" id="p-vuln" role="tabpanel" aria-labelledby="tab-vuln" hidden>
+  <h2><span class="scope">Weekly</span>Weekly vulnerabilities</h2>
+  <p class="wk"></p>
+  <p class="lead">Once a week, go deeper than the dashboard: new patches, vendor advisories and what admins are reporting. Then send a short summary.</p>
+  <div class="band2"><span>Next Patch Tuesday</span><span class="big" id="pt"></span><span id="pt2" class="small" style="color:inherit;opacity:.85"></span></div>
+  <label class="lagin">Your patching runs<input type="number" min="0" max="60" id="lag" data-lag="1" inputmode="numeric">days after Patch Tuesday</label>
+  <div id="s-vuln" class="cols" style="margin-top:8px"></div>
+  <div class="split" style="margin-top:6px">
+    <div>
+      <h3>Open findings</h3>
+      <ul id="openList"></ul>
+      <button class="btn ghost sm" data-view="exposure">Edit findings</button>
+    </div>
+    <div class="side">
+      <h3>Weekly summary email</h3>
+      <div class="row" style="margin-top:0"><button class="btn" data-act="copyEmail">Copy email</button></div>
+      <textarea class="out" id="emailOut" readonly aria-label="Generated summary email"></textarea>
+    </div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" data-act="newWeek">Start a new week</button><span class="small">Clears this week's checks on Vulns and Cleanup.</span></div>
+  <details class="mine"><summary>My reference notes</summary><textarea id="n-vuln" data-n="vuln" placeholder="Products to watch and vendor pages you check. Saved in this browser only."></textarea></details>
+</section>
+
+<section class="panel g-week" id="p-cleanup" role="tabpanel" aria-labelledby="tab-cleanup" hidden>
+  <h2><span class="scope">Weekly</span>Weekly cleanup</h2>
+  <p class="wk"></p>
+  <p class="lead">Risks that patching alone won't fix: end of life systems, unauthorized software and outdated runtimes. Do it before your weekly vulnerability call.</p>
+  <div class="band2 warn"><span>Windows Server 2016 support ends</span><span class="big" id="eol16"></span><span class="small" style="color:inherit;opacity:.85">After that, security fixes require paid Extended Security Updates.</span></div>
+  <div id="s-cleanup" class="cols"></div>
+  <div class="call"><strong>Track it</strong>Add each end of life system or runtime as a finding on Exposure with "End of life" checked, so it shows up in your reports until it's gone.</div>
+  <details class="mine"><summary>My reference notes</summary><textarea id="n-cleanup" data-n="cleanup" placeholder="Saved in this browser only."></textarea></details>
+</section>
+
+<style>
+.subnav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:2px 0 8px}
+.subnav button{min-height:30px;padding:2px 10px;border:1px solid rgba(56,214,255,.28);border-radius:2px;background:transparent;color:#9fd8ee;font-family:var(--h);font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.subnav button[aria-current=step]{background:rgba(56,214,255,.18);color:var(--ink);border-color:var(--sig)}
+.subnav small{margin-left:auto;color:var(--mute);font-size:13px}
+.tq{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.tq p{margin:0;font-family:var(--h);font-weight:600;font-size:15px;color:#9fd8ee;flex:0 0 130px}
+.tq .hint{flex-basis:100%;order:3;font-family:var(--f);font-weight:400;font-size:13px;color:var(--mute)}
+.tq .opts{flex:1 1 220px}
+@media(min-width:900px){.tq p{flex-basis:170px}}
+@media(max-width:600px){.tq p{flex-basis:100%}}
+#verdict{margin:10px 0;padding:10px 12px;font-size:13.5px;line-height:1.4}
+#verdict.danger{--c:var(--red);background-color:rgba(255,77,94,.09);border-color:rgba(255,77,94,.5);box-shadow:0 0 14px rgba(255,77,94,.2)}
+#verdict.warn{--c:var(--amb);background-color:rgba(255,179,71,.08);border-color:rgba(255,179,71,.45)}
+#verdict.ok{border-color:rgba(56,214,255,.55);box-shadow:0 0 14px rgba(56,214,255,.18)}
+#verdict>strong{font:700 17px/1.2 var(--h);display:block;text-transform:uppercase;letter-spacing:.04em}
+#verdict p{margin:5px 0 0}#verdict ul{margin:3px 0 0;padding-left:18px}
+@media(min-width:900px){#verdict{margin-top:0}}
+.logbox{padding:2px 12px 12px;margin-top:14px}
+.logbox h3{margin-top:10px}
+#log{list-style:none;padding:0;margin:0;font-size:14px}
+#log li{display:flex;gap:10px;align-items:center;padding:2px 0;border-bottom:1px solid var(--line)}
+#log time{font-family:var(--m);font-size:13px;color:var(--mute);flex:none}
+.x{margin-left:auto;flex:none;min-width:36px;min-height:36px;border:0;background:transparent;font-size:20px;color:var(--mute);cursor:pointer}
+</style>
+<section class="panel g-alert" id="p-read" role="tabpanel" aria-labelledby="tab-alert" hidden>
+  <div class="subnav" data-sub="read"></div>
+  <h2><span class="scope">As needed</span>Read the alert</h2>
+  <p class="lead">Use this when the managed team escalates something to you, or to practice. Read before you act.</p>
+  <h3>Alert basics</h3>
+  <div class="grid">
+    <label class="f">Alert name<input id="r-name" data-f="name" placeholder="Suspicious PowerShell activity"></label>
+    <label class="f">Severity<select id="r-sev" data-f="sev"><option value="">Pick one</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Informational</option></select></label>
+    <label class="f">Host<input id="r-host" data-f="host" placeholder="WS-0142" autocapitalize="off" spellcheck="false"></label>
+    <label class="f">Device type<select id="r-device" data-f="device"><option value="">Pick one</option><option value="workstation">Workstation</option><option value="server">Server</option></select></label>
+    <label class="f">User<input id="r-user" data-f="user" placeholder="username" autocapitalize="off" spellcheck="false"></label>
+    <label class="f">Account type<select id="r-account" data-f="account"><option value="">Pick one</option><option value="standard">Standard user</option><option value="admin">Admin</option><option value="service">Service account</option></select></label>
+  </div>
+  <p class="small lead">Examples in gray. These carry over to Triage and Document.</p>
+  <h3>What to read</h3>
+  <div id="s-read" class="cols"></div>
+  <div class="call"><strong>Read first, act second</strong>Acting before you understand an alert can destroy evidence or take down something important.</div>
+</section>
+
+<section class="panel g-alert" id="p-triage" role="tabpanel" aria-labelledby="tab-alert" hidden>
+  <div class="subnav" data-sub="triage"></div>
+  <h2><span class="scope">As needed</span>Triage</h2>
+  <p class="lead">Answer as you check. The helper explains its reasoning.</p>
+  <div class="split"><div id="tq"></div><div class="side"><div id="verdict" aria-live="polite"></div></div></div>
+  <h3>Checks to run</h3>
+  <div id="s-triage" class="cols"></div>
+  <div class="call warn"><strong>Alert fatigue trap</strong>Ten identical alerts closed without a look can hide the one that's real. Every alert gets a real look.</div>
+  <div class="call danger"><strong>Escalate right away if</strong><ul><li>an admin or domain account is involved</li><li>you see credential dumping (anything touching LSASS)</li><li>you see signs of ransomware, like mass file renames or deleted backups</li><li>more than one host is affected</li><li>you're stuck. Asking early is never wrong.</li></ul></div>
+</section>
+
+<section class="panel g-alert" id="p-respond" role="tabpanel" aria-labelledby="tab-alert" hidden>
+  <div class="subnav" data-sub="respond"></div>
+  <h2><span class="scope">As needed</span>Respond</h2>
+  <p class="lead">If your org uses Falcon Complete, they usually contain and remediate. Use these steps when you're asked to act, or to understand what they did. Checked steps are logged with UTC times.</p>
+  <div class="call danger"><strong>Server rule</strong>For production servers, talk to your lead about business impact before containing. Containment can take down services people depend on.</div>
+  <div id="s-respond" class="groups"></div>
+  <div class="logbox">
+    <h3>Action log</h3>
+    <ol id="log"></ol>
+    <div class="row"><input id="logIn" placeholder="Add your own entry, like: Called user, they did not open the file" aria-label="New log entry"><button class="btn ghost" data-act="addLog">Add</button></div>
+  </div>
+</section>
+
+<section class="panel g-alert" id="p-document" role="tabpanel" aria-labelledby="tab-alert" hidden>
+  <div class="subnav" data-sub="document"></div>
+  <h2><span class="scope">As needed</span>Document</h2>
+  <p class="lead">Every alert, false positives too. Notes build as you type, and finished alerts go into today's report.</p>
+  <div class="split"><div class="grid">
+    <label class="f">Alert name<input id="d-name" data-f="name" placeholder="Suspicious PowerShell activity"></label>
+    <label class="f">Severity<select id="d-sev" data-f="sev"><option value="">Pick one</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Informational</option></select></label>
+    <label class="f">Host<input id="d-host" data-f="host" placeholder="WS-0142" autocapitalize="off" spellcheck="false"></label>
+    <label class="f">Device type<select id="d-device" data-f="device"><option value="">Pick one</option><option value="workstation">Workstation</option><option value="server">Server</option></select></label>
+    <label class="f">User<input id="d-user" data-f="user" placeholder="username" autocapitalize="off" spellcheck="false"></label>
+    <label class="f">Account type<select id="d-account" data-f="account"><option value="">Pick one</option><option value="standard">Standard user</option><option value="admin">Admin</option><option value="service">Service account</option></select></label>
+    <label class="f">Action taken by Falcon<select id="d-action" data-f="action"><option value="">Pick one</option><option value="blocked">Blocked or prevented</option><option value="killed">Killed or quarantined</option><option value="detect">Detection only</option></select></label>
+    <label class="f">MITRE tactic and technique<input id="d-mitre" data-f="mitre" placeholder="Execution, PowerShell (T1059.001)"></label>
+    <label class="f wide">Process chain<textarea id="d-chain" data-f="chain" placeholder="explorer.exe > outlook.exe > winword.exe > powershell.exe" spellcheck="false"></textarea></label>
+    <label class="f wide">Command line (exact)<textarea id="d-cmd" data-f="cmd" spellcheck="false" placeholder="Paste it exactly as shown"></textarea></label>
+    <label class="f">IOCs<textarea id="d-iocs" data-f="iocs" spellcheck="false" placeholder="Hashes, IPs, domains. One per line"></textarea></label>
+    <label class="f">Lookup results<textarea id="d-osint" data-f="osint" placeholder="VirusTotal 0/70, AbuseIPDB 85% confidence"></textarea></label>
+    <label class="f">Verdict<select id="d-verdict" data-f="verdict"><option value="">Pick one</option><option value="tp">True positive</option><option value="benign">Benign (authorized activity)</option><option value="fp">False positive</option><option value="esc">Escalated</option></select></label>
+    <label class="f wide">Summary (3 to 5 sentences)<textarea id="d-summary" data-f="summary" placeholder="How it started, what it tried to do, what happened, and what you did."></textarea></label>
+  </div><div class="side">
+    <h3>Alert notes</h3>
+    <div class="row" style="margin-top:0"><button class="btn" data-act="copyNotes">Copy notes</button><span class="small">Paste into your ticket.</span></div>
+    <textarea class="out" id="notesOut" readonly aria-label="Generated alert notes"></textarea>
+  </div></div>
+  <h3>Before you close it</h3>
+  <div id="s-document" class="cols"></div>
+  <div class="row" style="margin-top:14px"><button class="btn" data-act="finish">Finish alert</button><button class="btn ghost" data-act="discard">Discard this alert</button></div>
+  <h3>Alerts worked today</h3>
+  <ul id="done" class="empty" style="list-style:none;padding:0;margin:0"></ul>
+</section>
+
+<style>
+.sev{list-style:none;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:5px}
+.sev li{display:grid;grid-template-columns:9px minmax(0,1fr);gap:0 6px;align-items:center;padding:5px 9px;border:1px solid rgba(56,214,255,.15);border-radius:2px;background:rgba(56,214,255,.05);font-size:13px;line-height:1.3}
+.sev i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+.sev b{font-family:var(--h);font-size:14.5px}.sev span{grid-column:2;color:var(--mute)}
+.mitre{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px}
+.mitre article{padding:9px 12px;font-size:14px}
+.mitre a{font-family:var(--m);font-size:13px}
+.mitre h4{margin:2px 0 0;font-family:var(--h);font-size:16px}
+.mitre .tac{font-size:13px;color:var(--mute)}
+.mitre dl{margin:6px 0 0}.mitre dt{font-family:var(--h);font-weight:600;font-size:14px;margin-top:4px}.mitre dd{margin:0;color:var(--mute);font-size:14px;line-height:1.4}
+dl.gl{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}
+dl.gl dt{font-family:var(--h);font-weight:700;font-size:15px}dl.gl dd{margin:0;color:var(--mute)}
+@media(min-width:1000px){dl.gl{grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,150px) minmax(0,1fr)}}
+@media(max-width:600px){dl.gl{grid-template-columns:minmax(0,1fr);gap:0}dl.gl dd{margin-bottom:8px}}
+.tools{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px}
+.tools li{padding:8px 12px;font-size:14px}.tools a{font-weight:700}.tools span{display:block;color:var(--mute);font-size:13px}
+</style>
+<section class="panel g-ref" id="p-ref" role="tabpanel" aria-labelledby="tab-ref" hidden>
+  <h2>Reference</h2>
+  <p class="lead">Alert severities, the MITRE ATT&amp;CK techniques you'll see most, free tools, and a glossary.</p>
+  <h3>Alert severity</h3>
+  <ul class="sev">
+    <li><i style="--c:#ff4d5e"></i><b>Critical</b><span>Likely an active attack or very high confidence.</span></li>
+    <li><i style="--c:#ff8a3d"></i><b>High</b><span>Strong signs of malicious behavior.</span></li>
+    <li><i style="--c:#ffc94d"></i><b>Medium</b><span>Suspicious. Needs a real look.</span></li>
+    <li><i style="--c:#4fd69a"></i><b>Low</b><span>Often noisy, but watch for patterns.</span></li>
+    <li><i style="--c:#7fa3b8"></i><b>Informational</b><span>Context only.</span></li>
+  </ul>
+  <p class="small">Whether it was stopped matters as much as severity: a Medium that was only detected can be more urgent than a High that was blocked.</p>
+  <h3>MITRE techniques</h3>
+  <div class="mitre" id="mitre"></div>
+  <h3>Free tools</h3>
+  <ul class="tools" id="toolsList"></ul>
+  <h3>Glossary</h3>
+  <dl class="gl" id="gloss"></dl>
+</section>
+
+</main>
+
+<style>
+.pn{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-block:6px max(6px,env(safe-area-inset-bottom,0px));background:rgba(5,11,20,.94);border-top:1px solid rgba(56,214,255,.25);margin-top:12px}
+.pn .btn{min-height:34px;padding:4px 12px;font-size:14px}
+@media(max-width:899px){.pn{position:sticky;bottom:0;z-index:5}}
+.foot{background:rgba(3,9,16,.92);border-top:1px solid rgba(56,214,255,.2);padding-block:12px;font-size:13px;color:var(--mute)}
+.foot p{margin:0 0 6px;max-width:110ch}
+#toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:var(--sig);color:var(--dark);padding:9px 14px;border-radius:2px;box-shadow:0 0 14px rgba(56,214,255,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:calc(100% - 32px)}
+#toast.on{opacity:1}
+#printArea{display:none}
+@media print{body{background:#fff!important}body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea .paper{max-height:none;overflow:visible;background:#fff;padding:0}}
+</style>
+<div class="wrap pn"><button class="btn ghost" id="prev" data-act="prev">← Prev</button><button class="btn ghost" id="tipsBtn" data-act="tips" aria-pressed="false">Hide tips</button><button class="btn" id="next" data-act="next">Next →</button></div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Everything you type is saved only in this browser and is never sent anywhere. This page loads nothing from other websites. On a shared computer, clear it when you're done. <button class="btn ghost sm" data-act="clearAll">Clear all saved data</button></p>
+    <p>Built by <a href="https://emilagui01.github.io/">Emil Aguirre</a>. Inspired by <a href="https://github.com/mperlingeiro/soc-workflow">mperlingeiro/soc-workflow</a>. Code written with help from Claude (AI). Not affiliated with CrowdStrike, Lansweeper or PDQ. This is a learning aid, so always follow your own team's procedures.</p>
+  </div>
+</footer>
+<div id="toast" role="status"></div>
+<div id="printArea"></div>
+
+<script>
+{
+const KEY='soc-shift-checklist-v1';
+const pad=n=>String(n).padStart(2,'0');
+const utc=(d=new Date())=>`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} UTC`;
+const hm=s=>s?String(s).slice(11,16):'';
+const toDate=s=>{const m=/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) UTC$/.exec(String(s||''));return m?new Date(`${m[1]}T${m[2]}Z`):null;};
+const lt=(s,sec,tz=true)=>{const d=toDate(s);if(!d)return'';const o={hour:'numeric',minute:'2-digit'};if(sec)o.second='2-digit';if(tz)o.timeZoneName='short';return d.toLocaleTimeString([],o);};
+const both=s=>s?`${s} (${lt(s,true)})`:'';
+const hmBoth=s=>s?`${hm(s)} UTC (${lt(s)})`:'';
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
+const niceDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return s||'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const freshDay=()=>({start:'',date:'',status:{},dn:{},m:{},emails:'',follow:'',other:''});
+const fresh=()=>({v:2,tips:true,view:'hub',week:'',checks:{day:{},alert:{},week:{}},notes:{},day:freshDay(),cur:{log:[]},done:[],finds:[],history:[],by:'',lag:7});
+let S=fresh();
+
+const VIEWS=['hub','messages','coverage','exposure','report','vuln','cleanup','read','triage','respond','document','ref'];
+const ALERT=['read','triage','respond','document'];
+const DAILY=['hub','messages','coverage','exposure'];
+const TABS=[['hub','Hub','day'],['messages','Messages','day'],['coverage','Coverage','day'],['exposure','Exposure','day'],['report','Report','day'],['vuln','Vulns','week'],['cleanup','Cleanup','week'],['alert','Alert','alert'],['ref','Reference','ref']];
+const GLAB={day:'Daily',week:'Weekly'};
+const VNAME={hub:'Hub',messages:'Messages',coverage:'Coverage',exposure:'Exposure',report:'Report',vuln:'Vulns',cleanup:'Cleanup',read:'Read',triage:'Triage',respond:'Respond',document:'Document',ref:'Reference'};
+const tabOf=v=>ALERT.includes(v)?'alert':v;
+const SEC={hub:'Falcon Complete Hub',messages:'Message Center',coverage:'Coverage',exposure:'Exposure'};
+const STL={ok:'Normal',act:'Needs action',na:'Skipped'};
+const MET=[['unsensored','Unsensored machines','coverage'],['offline','Offline 7+ days','coverage'],['rfm','In RFM','coverage'],['toprisk','Top-risk count','exposure'],['paths','Critical attack paths','exposure']];
+
+const PH={
+hub:{scope:'day',groups:[{steps:[
+ {id:'a',t:`Sign in to the right console`,d:`Sign in to Falcon. If you can see more than one tenant (CID), confirm you're in the right one.`},
+ {id:'b',t:`Open the Falcon Complete Hub`,d:`Falcon Complete > Hub. Normal: no new escalations or prioritized actions.`,why:`Falcon Complete triages and remediates detections around the clock. Your job is to act on what they hand back, so nothing sits waiting on your side.`},
+ {id:'c',t:`Escalation? Tell your lead right away`,d:`An escalation means they need a decision or help from your side now. Don't sit on it.`},
+ {id:'d',t:`Prioritized action? Follow its steps`,d:`Use its "How to resolve" steps, or email the team that owns the machine. Note who you sent it to.`},
+ {id:'e',t:`Write it down`,d:`Add each item to today's notes below so it lands in your report.`}
+]}]},
+messages:{scope:'day',groups:[{steps:[
+ {id:'a',t:`Open the Message Center`,d:`Falcon Complete > Message Center. Normal: no threads waiting on your reply.`},
+ {id:'b',t:`Answer, or get the answer`,d:`If you don't know, get it from the right team and loop in your lead. Reply the same day.`,why:`A thread waiting on you can mean their team is paused on a real incident until you answer.`},
+ {id:'c',t:`Note open threads`,d:`Write each thread's topic and where it stands in today's notes.`}
+]}]},
+coverage:{scope:'day',groups:[{steps:[
+ {id:'a',t:`Check unmanaged assets`,d:`Devices seen on the network with no sensor (Exposure Management asset overview or your coverage tile). Normal: none new since yesterday.`,why:`An unsensored machine is invisible to your EDR, and attackers look for blind spots.`},
+ {id:'b',t:`Check sensors not seen recently`,d:`Host management, Last seen older than 7 days. Retired, renamed, reimaged, or a broken sensor?`},
+ {id:'c',t:`Check Reduced Functionality Mode`,d:`Hosts in RFM have a sensor that isn't fully protecting them, often until it's updated to match the OS.`},
+ {id:'d',t:`Check endpoint security issues`,d:`If hosts with critical or high issues go up, open the list and send each host to its owner.`},
+ {id:'e',t:`Cross-check another inventory (weekly)`,d:`Compare with Lansweeper, PDQ Inventory or AD. A machine they see that Falcon doesn't is missing a sensor.`},
+ {id:'f',t:`Not normal? Find the owner`,d:`Look the machine up in your inventory, then ask the owning team to install or fix the sensor, or confirm it was retired.`}
+]}]},
+exposure:{scope:'day',groups:[
+ {h:`Read the dashboard`,steps:[
+  {id:'a',t:`Exploitable, critical and internet exposed`,d:`Start where all three overlap: network exploitable, critical rating, internet exposed. That's the top of the list.`},
+  {id:'b',t:`Critical assets with critical ratings`,d:`The top right corner of the risk matrix (asset criticality by exploit rating).`},
+  {id:'c',t:`Attack paths to critical assets`,d:`Internet exposed assets with a short path to a critical asset come first.`,why:`An attack path shows how an attacker could chain weaknesses from an easy entry point to something valuable. Short paths from the internet are the most dangerous.`},
+  {id:'d',t:`Recommended remediations`,d:`The single update that fixes the most. That's usually what you send the owning team.`},
+  {id:'e',t:`Non-CVE items go to Cleanup`,d:`End of life software and runtimes show up here. Track them on the Cleanup tab.`}]},
+ {h:`Check outside sources`,steps:[
+  {id:'f',t:`New CISA KEV entries`,d:`Note the ransomware flag and due date for anything you might run.`,link:[`CISA KEV`,`https://www.cisa.gov/known-exploited-vulnerabilities-catalog`]},
+  {id:'g',t:`Advisories and emergency fixes`,d:`CISA alerts for products you run, plus out-of-band Microsoft fixes.`,links:[[`CISA advisories`,`https://www.cisa.gov/news-events/cybersecurity-advisories`],[`Security Update Guide`,`https://msrc.microsoft.com/update-guide`]]}]},
+ {h:`For each finding`,steps:[
+  {id:'h',t:`Do we run it?`,d:`Search the CVE in Exposure Management. For machines without a sensor, check Lansweeper or PDQ Inventory. Note the count and any servers or internet facing machines.`},
+  {id:'i',t:`Decide urgency`,d:`Use the table below. Each finding gets a suggested urgency.`},
+  {id:'j',t:`Route the fix`,d:`Email the team that owns the machines: CVE, product, count, the fix, and when you'll re-check.`},
+  {id:'k',t:`Verify after the patch window`,d:`Re-check the count after patching. Zero? Mark it fixed. Not zero? Send the machines still affected.`}]}
+]},
+vuln:{scope:'week',groups:[{steps:[
+ {id:'a',t:`Check Microsoft's Security Update Guide`,d:`On Patch Tuesday weeks, start with Exploited: Yes (zero days), then Critical remote code execution.`,link:[`Security Update Guide`,`https://msrc.microsoft.com/update-guide`]},
+ {id:'b',t:`Check the CISA KEV catalog`,d:`Attackers are exploiting these right now. Anything matching your software goes to the top.`,link:[`CISA KEV`,`https://www.cisa.gov/known-exploited-vulnerabilities-catalog`]},
+ {id:'c',t:`Check your key vendors`,d:`Java (Oracle patches every Jan, Apr, Jul and Oct), PHP, browsers and Adobe. Look up details on NVD.`,links:[[`Oracle`,`https://www.oracle.com/security-alerts/`],[`PHP`,`https://www.php.net/ChangeLog-8.php`],[`Chrome`,`https://chromereleases.googleblog.com/`],[`Adobe`,`https://helpx.adobe.com/security.html`],[`NVD`,`https://nvd.nist.gov/vuln/search`]]},
+ {id:'d',t:`See what admins are reporting`,d:`Early warnings and updates that break things.`,links:[[`r/sysadmin`,`https://www.reddit.com/r/sysadmin/`],[`r/cybersecurity`,`https://www.reddit.com/r/cybersecurity/`],[`r/crowdstrike`,`https://www.reddit.com/r/crowdstrike/`]]},
+ {id:'e',t:`Find affected machines`,d:`Exposure Management for machines with a sensor. Lansweeper or PDQ Inventory for the rest.`},
+ {id:'f',t:`Prioritize`,d:`KEV first, then critical and internet facing, then the rest. EPSS estimates the odds of exploitation within 30 days.`,link:[`EPSS`,`https://www.first.org/epss/`]},
+ {id:'g',t:`Prep the weekly call`,d:`Add anything new as a finding so it shows up in the summary email below.`},
+ {id:'h',t:`Send your summary`,d:`Short, with links and a clear recommendation for each item.`}
+]}]},
+cleanup:{scope:'week',groups:[{steps:[
+ {id:'a',t:`End of life servers`,d:`Check your inventory's server report for Server 2008, 2012 and 2016. List each one with its owner and its upgrade or retirement plan.`,why:`End of life systems never get security fixes again, so every new vulnerability on them stays open for good.`},
+ {id:'b',t:`Unauthorized software`,d:`Review new entries since last week. Approved? Get it on the list. Not approved? Ask for removal.`},
+ {id:'c',t:`Outdated runtimes and apps`,d:`The dashboard's non-CVE remediations, plus PDQ Inventory's Old collections. Send each upgrade to its owner.`},
+ {id:'d',t:`Sensor service stopped?`,d:`Stopped automatic services are mostly noise, except the CrowdStrike sensor service. That one is a coverage problem.`},
+ {id:'e',t:`Record what you sent`,d:`Note counts and who you contacted in today's report.`}
+]}]},
+read:{scope:'alert',groups:[{steps:[
+ {id:'a',t:`What device was hit?`,d:`Hostname, OS, workstation or server. Servers matter more and are harder to take offline.`},
+ {id:'b',t:`Who was logged in?`,d:`Standard, admin, or service account? Admin and service accounts raise the urgency.`,why:`Service accounts normally do the same thing every day. A service account doing something new, or signing in interactively, is a classic sign of stolen credentials or lateral movement.`},
+ {id:'c',t:`What did Falcon do about it?`,d:`Blocked, killed, quarantined, or detection only. Detection only means it may have finished.`},
+ {id:'d',t:`Note the MITRE tactic and technique`,d:`Tactic is the goal (Persistence). Technique ID is the how (T1053). See the Reference tab.`},
+ {id:'e',t:`Walk the process tree backwards`,d:`What started it, and what started that? Office, Outlook, a browser or PDF reader launching cmd or PowerShell is a red flag.`,why:`Legit programs have predictable parents. explorer.exe starting Excel is normal. Excel starting PowerShell almost never is.`},
+ {id:'f',t:`Read the full command line`,d:`What is it trying to do? Watch for -enc, downloads, hidden windows, and files in Temp, AppData or Downloads.`,link:[`Decode Base64 with CyberChef`,`https://gchq.github.io/CyberChef/`],why:`The command line shows the attacker's intent. A reg add to a Run key plus an unknown .exe means they want to survive a reboot.`},
+ {id:'g',t:`Check the files and hashes`,d:`Note path and SHA256. Signed? Normal location? svchost.exe outside C:\\Windows\\System32 is suspicious.`},
+ {id:'h',t:`Check network activity`,d:`Any outside IPs or domains? Note them for lookups. Outbound from PowerShell or an unknown .exe can mean C2.`},
+ {id:'i',t:`Check for related alerts`,d:`Search events for the same host and user. One alert is a data point; five related alerts are a story.`}
+]}]},
+triage:{scope:'alert',groups:[{steps:[
+ {id:'a',t:`Look up hashes on VirusTotal`,d:`Search the SHA256, never upload the file. Many detections is a strong sign; zero does not mean safe.`,link:[`VirusTotal`,`https://www.virustotal.com/`],why:`Files uploaded to VirusTotal are shared with its security community, so an upload can leak company data or tip off the attacker. Searching a hash shares nothing.`},
+ {id:'b',t:`Look up IPs and domains`,d:`Check outside IPs and domains on VirusTotal and AbuseIPDB. Never visit a suspicious site from work.`,links:[[`AbuseIPDB`,`https://www.abuseipdb.com/`],[`urlscan.io`,`https://urlscan.io/`]]},
+ {id:'c',t:`Ask: is this expected activity?`,d:`IT, an admin script, an install, or an approved test? Check tickets or ask, and note who confirmed it.`},
+ {id:'d',t:`Look for it on other hosts`,d:`Search all hosts for the hash, domain or command line. On more than one machine? Tell your lead now.`},
+ {id:'e',t:`Make your call`,d:`True positive, benign (authorized), or false positive. Not sure? Escalate. Never guess to clear the queue.`}
+]}]},
+respond:{scope:'alert',groups:[
+ {h:`Contain`,steps:[
+  {id:'a',t:`Server? Talk to your lead first`,d:`Containing a production server can take down services. Usually not your call alone.`,log:`Discussed containment with lead (server)`},
+  {id:'b',t:`Tell the user not to reboot`,d:`Ask the user to stop using it, but not restart or shut down. Rebooting wipes memory evidence.`,log:`Told user not to reboot or shut down`},
+  {id:'c',t:`Network contain the host`,d:`It loses network access but stays connected to Falcon, so RTR still works. Follow your team's process.`,log:`Network contained the host`},
+  {id:'d',t:`Notify your lead early`,d:`Host, findings, actions, and what you need. Don't wait for every answer.`,log:`Notified lead`}]},
+ {h:`Investigate with RTR`,steps:[
+  {id:'e',t:`Connect with Real Time Response`,d:`Opens a remote shell on the host, even while it's contained.`,log:`Connected to host with RTR`},
+  {id:'f',t:`Collect memory first, if your team does`,d:`Memory is lost on reboot, so it goes first. Use your team's method if your RTR role allows it.`,log:`Collected memory`},
+  {id:'g',t:`List running processes`,cmd:`ps`,d:`Look for odd names, things running from Temp or AppData, and fakes like svch0st.exe. Note PIDs.`,log:`Reviewed running processes`},
+  {id:'h',t:`Check network connections`,cmd:`netstat`,d:`Look for ESTABLISHED connections to outside IPs and match them to PIDs.`,log:`Reviewed network connections`},
+  {id:'i',t:`Check persistence spots`,cmd:`reg query HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`,d:`Run keys, scheduled tasks, services, Startup folders. RTR runs as SYSTEM, so check the user's hive under HKEY_USERS, not HKCU.`,log:`Checked persistence locations`},
+  {id:'j',t:`Collect evidence`,cmd:`get C:\\path\\to\\file.exe`,d:`Use your team's collection tool (KAPE is common) or get specific files. Hash what you collect.`,log:`Collected evidence files`}]},
+ {h:`Eradicate`,steps:[
+  {id:'k',t:`Kill malicious processes`,cmd:`kill <PID>`,d:`Only after collecting what you need.`,log:`Killed malicious process`},
+  {id:'l',t:`Remove the malicious files`,cmd:`rm C:\\path\\to\\file.exe`,d:`Hash it before deleting so your notes keep a record.`,log:`Removed malicious files`},
+  {id:'m',t:`Remove persistence`,d:`Delete the task, Run key or service they added. Miss one and it returns after reboot.`,log:`Removed persistence`},
+  {id:'n',t:`Block the IOCs`,d:`Add the hash to IOC management as block. Get domains and IPs blocked through your team's process.`,log:`Blocked IOCs`},
+  {id:'o',t:`Hunt for the IOCs on other hosts`,d:`Search every host for the hash, domain and command line. Contain any other hits.`,log:`Hunted for IOCs on other hosts`}]},
+ {h:`Recover`,steps:[
+  {id:'p',t:`Reset the affected password`,d:`Follow your org's procedure: force a change at next logon, end sessions, check MFA. Admin account? Escalate.`,why:`If credentials were stolen, cleaning the computer isn't enough. The attacker can just sign in again.`,log:`Reset affected account password`},
+  {id:'q',t:`Confirm the host is clean`,d:`Re-check processes, connections and persistence. No new alerts? Get your lead's OK.`,log:`Confirmed host clean`},
+  {id:'r',t:`Lift containment`,d:`Release it once your lead agrees, and tell the user.`,log:`Lifted containment`},
+  {id:'s',t:`Watch the host for a few days`,d:`Add it to tomorrow's follow ups in your report.`,log:`Added host to follow ups`}]}
+]},
+document:{scope:'alert',groups:[{steps:[
+ {id:'a',t:`Lead with UTC, add local time`,d:`Like 2026-12-15 14:32:17 UTC (8:32 AM CST). UTC is the official time; local alone breaks timelines.`},
+ {id:'b',t:`Paste the exact process chain and command lines`,d:`Copy them exactly. Don't retype or summarize.`},
+ {id:'c',t:`Record every IOC and lookup result`,d:`Each hash, IP and domain, plus what the lookups said.`},
+ {id:'d',t:`Write a 3 to 5 sentence summary`,d:`How it started, what it tried, what happened, what you did.`},
+ {id:'e',t:`Close it with the right tag`,d:`Use your team's verdict tag. For false positives, say why. Never create an exclusion on your own.`}
+]}]}
+};
+
+const TQ=[
+ {k:'action',q:`What did Falcon do?`,o:[['blocked',`Blocked or prevented`],['killed',`Killed or quarantined`],['detect',`Detection only`]]},
+ {k:'parent',q:`Parent process?`,hint:`Suspicious means Office, Outlook, a browser or a PDF reader launching a shell or script.`,o:[['susp',`Suspicious`],['normal',`Looks normal`],['unsure',`Not sure yet`]]},
+ {k:'cmdline',q:`Command line?`,hint:`Suspicious means encoded commands, downloads, hidden windows, or files in Temp or AppData.`,o:[['susp',`Suspicious`],['normal',`Looks normal`],['unsure',`Not sure yet`]]},
+ {k:'rep',q:`Hash, IP and domain reputation?`,o:[['bad',`Malicious detections`],['clean',`Clean or unknown`],['none',`Not checked yet`]]},
+ {k:'account',q:`Account type?`,o:[['standard',`Standard user`],['admin',`Admin`],['service',`Service account`]]},
+ {k:'device',q:`Device type?`,o:[['workstation',`Workstation`],['server',`Server`]]},
+ {k:'expected',q:`Confirmed as expected activity?`,hint:`Confirmed means IT, a change ticket or the user said it was them.`,o:[['yes',`Yes, confirmed`],['no',`No or not confirmed`]]}
+];
+const lab=(k,v)=>TQ.find(q=>q.k===k)?.o.find(o=>o[0]===v)?.[1]||'';
+const VL={tp:'True positive',benign:'Benign',fp:'False positive',esc:'Escalated'};
+
+const MITRE=[
+ ['T1059.001','PowerShell','Execution',`-enc or -EncodedCommand, IEX, DownloadString, -w hidden, or PowerShell launched by Office, Outlook or a browser.`,`Admin scripts, software installers and IT management tools run PowerShell all day.`,'T1059/001'],
+ ['T1218','System Binary Proxy Execution','Defense Evasion',`rundll32, regsvr32 or mshta running files from Temp, Downloads or a URL. These are LOLBins: signed Microsoft tools that attackers abuse.`,`Legit software calling rundll32 with DLLs in Program Files or System32.`,'T1218'],
+ ['T1053.005','Scheduled Task','Persistence',`schtasks /create pointing at AppData, Temp or a script, random task names, or a task created right after a suspicious process.`,`Software updaters from browsers, Adobe and vendor agents create tasks constantly.`,'T1053/005'],
+ ['T1547.001','Registry Run Keys / Startup Folder','Persistence',`reg add to a ...\\CurrentVersion\\Run key, or a new file in a Startup folder.`,`Apps that add themselves to startup, like chat or cloud sync apps.`,'T1547/001'],
+ ['T1027','Obfuscated Files or Information','Defense Evasion',`Base64 blobs, long random strings, or string tricks that hide what a command really does.`,`Some management tools encode commands to avoid quoting problems.`,'T1027'],
+ ['T1003.001','LSASS Memory (credential dumping)','Credential Access',`Something reading lsass.exe memory: procdump, rundll32 with comsvcs.dll MiniDump, or Mimikatz style tools.`,`Rare. A few backup or security tools touch LSASS. Treat it as serious and escalate.`,'T1003/001'],
+ ['T1105','Ingress Tool Transfer','Command and Control',`certutil -urlcache, bitsadmin, curl or Invoke-WebRequest downloading an .exe, .dll or script.`,`Admins downloading tools, or installers fetching updates.`,'T1105'],
+ ['T1071.001','Web Protocols (C2 traffic)','Command and Control',`A process making regular "beacon" connections to a rare or newly registered domain.`,`Update checks and telemetry from legit apps.`,'T1071/001'],
+ ['T1566.001','Spearphishing Attachment','Initial Access',`Word, Excel, Outlook or a PDF reader launching cmd, PowerShell or wscript, or files opened from the Outlook temp folder (Content.Outlook).`,`Business spreadsheets with real macros.`,'T1566/001'],
+ ['T1021','Remote Services','Lateral Movement',`PsExec, WMI, WinRM or RDP from one internal host to another, especially with an admin or service account.`,`IT staff doing remote support with their normal tools.`,'T1021'],
+ ['T1087','Account Discovery','Discovery',`Bursts of whoami, net user /domain, net group "domain admins", nltest or systeminfo.`,`IT troubleshooting. The parent process and timing matter.`,'T1087'],
+ ['T1486','Data Encrypted for Impact','Impact',`Mass file renames with a new extension, ransom notes, and vssadmin delete shadows or wbadmin delete to wipe backups (that part is T1490).`,`Almost never. Escalate immediately.`,'T1486']
+];
+const TOOLS=[
+ ['VirusTotal','https://www.virustotal.com/','Reputation for hashes, IPs, domains and URLs. Search hashes, and never upload company files.'],
+ ['AbuseIPDB','https://www.abuseipdb.com/','Reports of IP addresses caught doing abusive things.'],
+ ['urlscan.io','https://urlscan.io/','See what a website loads without visiting it. Scans can be public, so pick a private scan for anything sensitive.'],
+ ['CyberChef','https://gchq.github.io/CyberChef/','Decode Base64, URL encoding and much more, right in your browser.'],
+ ['LOLBAS project','https://lolbas-project.github.io/','How each built-in Windows tool can be abused by attackers.'],
+ ['MITRE ATT&CK','https://attack.mitre.org/','The full library of attacker tactics and techniques.'],
+ ['CISA KEV','https://www.cisa.gov/known-exploited-vulnerabilities-catalog','Vulnerabilities attackers are exploiting right now, with due dates.'],
+ ['EPSS','https://www.first.org/epss/','The chance a vulnerability gets exploited in the next 30 days.']
+];
+const GLOSS=[
+ ['EDR','Endpoint Detection and Response. Software on each computer that records activity and can block threats. Falcon is an EDR.'],
+ ['MDR','Managed Detection and Response. An outside team that watches and responds to your alerts 24/7. Falcon Complete is CrowdStrike\'s MDR service.'],
+ ['Escalation','The managed team handing something to you because they need a decision or action from your side.'],
+ ['Unmanaged asset','A device seen on the network that has no sensor installed, so your EDR can\'t see or protect it.'],
+ ['RFM','Reduced Functionality Mode. The sensor is installed but not fully protecting the machine, often until it\'s updated to match the OS.'],
+ ['Attack path','A chain of weaknesses an attacker could follow from an easy entry point to a valuable system.'],
+ ['ExPRT rating','CrowdStrike\'s exploit prediction rating. It ranks vulnerabilities by how likely they are to be exploited, not just their CVSS score.'],
+ ['End of life','A product the vendor no longer patches. Every new vulnerability on it stays open for good.'],
+ ['Alert or detection','The EDR telling you it saw behavior that matches something suspicious.'],
+ ['IOC','Indicator of compromise. Evidence left behind, like a file hash, IP, domain or file path.'],
+ ['IOA','Indicator of attack. A pattern of behavior, like Word launching PowerShell, instead of one specific file.'],
+ ['True positive','The alert was right and the activity was malicious.'],
+ ['Benign true positive','The alert was technically right, but the activity was authorized, like an admin running a tool or an approved test.'],
+ ['False positive','The alert mistook normal activity for something malicious.'],
+ ['Process tree','The family tree of processes: which program started which.'],
+ ['Hash (SHA256)','A unique fingerprint of a file. Same file, same hash. Lets you look a file up without sharing it.'],
+ ['LOLBin','Living off the land binary. A legit built-in tool like rundll32, certutil or mshta that attackers abuse so they don\'t need their own malware.'],
+ ['C2','Command and control. The server an attacker\'s malware calls back to for instructions.'],
+ ['Persistence','Anything that lets an attacker survive a reboot or sign out, like a scheduled task or Run key.'],
+ ['Lateral movement','Moving from one compromised computer to others on the network.'],
+ ['Containment','Cutting a host off the network while you investigate. Falcon keeps its own connection so RTR still works.'],
+ ['RTR','Real Time Response. Falcon\'s remote shell for investigating and cleaning up a host.'],
+ ['CVE','The ID system for known vulnerabilities, like CVE-2021-44228 (Log4Shell).'],
+ ['CVSS','A 0 to 10 score for how severe a vulnerability is.'],
+ ['KEV','CISA\'s Known Exploited Vulnerabilities catalog: vulnerabilities attackers are using right now, each with a due date.'],
+ ['EPSS','A score estimating how likely a vulnerability is to be exploited in the next 30 days.'],
+ ['Patch Tuesday','The second Tuesday of each month, when Microsoft releases its regular security updates.'],
+ ['UTC','Coordinated Universal Time. The official time for security records so timelines line up. Local time can sit beside it in parentheses, and unlike local time it never shifts for daylight saving.']
+];
+
+const URANK={urgent:0,high:1,plan:2,normal:3,low:4,none:5};
+const urg=f=>{
+ if(f.run==='No')return['none','No action'];
+ if(f.eol)return['plan','Plan'];
+ if(f.kev&&f.inet)return['urgent','Urgent'];
+ if(f.kev)return['high','High'];
+ if(f.sev==='Critical'||f.sev==='High')return['normal','Next cycle'];
+ return['low','Monitor'];
+};
+const isOpen=f=>f.st==='Open'||f.st==='Sent';
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const load=hot=>{
+ let d=null;
+ if(hot&&hot.v)d=hot;
+ else{try{d=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}}
+ const f=fresh();
+ if(!d||typeof d!=='object')return f;
+ const n={...f,tips:d.tips!==false,notes:d.notes||{},cur:{log:[],...(d.cur||{})},done:Array.isArray(d.done)?d.done:[],by:d.by||'',lag:Number.isFinite(+d.lag)?+d.lag:7,history:Array.isArray(d.history)?d.history:[]};
+ n.checks={day:{},alert:{},week:{},...(d.checks||{})};delete n.checks.shift;
+ n.day={...freshDay(),...(d.day||{})};
+ n.finds=Array.isArray(d.finds)?d.finds:Array.isArray(d.cves)?d.cves.map(c=>({id:c.id||'',p:c.p||'',sev:c.sev||'High',kev:!!c.kev,inet:false,eol:false,run:c.aff||'Unknown',n:'',own:'',st:'Open',act:c.act||'',added:today(),upd:today()})):[];
+ n.view=VIEWS.includes(d.view)?d.view:'hub';
+ n.week=typeof d.week==='string'?d.week:'';
+ return n;
+};
+
+let toastT;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800);};
+const copy=async(text,ta)=>{try{await navigator.clipboard.writeText(text);toast('Copied');}catch(e){if(ta){ta.focus();ta.select();}toast('Text selected. Copy it with your keyboard or a long press.');}};
+const confirmTap=(b,fn)=>{
+ if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.label;fn();return;}
+ b.dataset.label=b.textContent;b.dataset.armed='1';b.textContent='Tap again to confirm';
+ setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.label;}},4000);
+};
+let DL=null;
+try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{DL=d;}).catch(()=>{});}catch(e){}
+const download=async(name,data,type)=>{
+ if(DL){try{await DL.save({filename:name,data});toast('Saved '+name);}catch(e){const c=e&&e.code;toast(c==='declined'?'Save cancelled.':c==='rate_limited'?'A save is already open. Try again in a moment.':'Saving is not available here. Use Copy instead.');}return;}
+ try{const blob=data instanceof Blob?data:new Blob([data],{type});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);toast('Saving '+name);}
+ catch(e){toast('Download blocked here. Use Copy instead.');}
+};
+const loadScript=src=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('load failed'));document.head.appendChild(sc);});
+let PDFLIB=null;
+const getPDF=async()=>{
+ if(PDFLIB)return PDFLIB;
+ if(!window.jspdf)await loadScript('jspdf.umd.min.js');
+ if(!window.jspdf.jsPDF.API.autoTable)await loadScript('jspdf.plugin.autotable.min.js');
+ PDFLIB=window.jspdf.jsPDF;return PDFLIB;
+};
+const makePDF=async r=>{
+ const J=await getPDF();const doc=new J({unit:'pt',format:'letter'});
+ const M=40,W=532,BOT=750;let y=52;
+ const room=h=>{if(y+h>BOT){doc.addPage();y=52;}};
+ const head=t=>{room(40);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(11,111,140);doc.text(t,M,y);y+=8;doc.setTextColor(27,36,48);};
+ const para=(t,font)=>{doc.setFont(font||'helvetica','normal');doc.setFontSize(font?8.5:10);doc.splitTextToSize(String(t),W).forEach(l=>{room(13);doc.text(l,M,y+10);y+=13;});y+=8;};
+ const table=(h,body)=>{doc.autoTable({startY:y,head:[h],body,margin:{left:M,right:M},theme:'grid',styles:{font:'helvetica',fontSize:9,cellPadding:4,overflow:'linebreak',textColor:[27,36,48],lineColor:[207,216,224]},headStyles:{fillColor:[227,238,244],textColor:[11,31,51],fontStyle:'bold'}});y=doc.lastAutoTable.finalY+18;};
+ doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(11,31,51);doc.text('Daily security report',M,y);y+=16;
+ doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90,102,114);
+ const meta=[niceDate(r.date),r.by?`Prepared by ${r.by}`:'',r.start?`Started ${hmBoth(r.start)}`:'',`Generated ${both(r.gen)}`].filter(Boolean).join('  |  ');
+ doc.splitTextToSize(meta,W).forEach(l=>{doc.text(l,M,y);y+=13;});y+=10;
+ head('Daily checks');table(['Check','Status','Steps','Notes'],r.checks.map(c=>[c.name,c.st,`${c.done}/${c.total}`,c.notes]));
+ if(r.metrics.length){head('Numbers');table(r.metrics.map(m=>m.l),[r.metrics.map(m=>String(m.v))]);}
+ head('Findings');
+ if(r.finds.length)table(['Urgency','CVE or name','Product','Severity','Exploited','We run it','Machines','Owner','Status','Action'],r.finds.map(f=>[f.u,f.id,f.p,f.sev,yn(f.kev),f.run,f.n,f.own,f.st,f.act]));else para('No open findings.');
+ head('Alerts worked');
+ if(r.alerts.length){table(['UTC','Local','Severity','Alert','Host','Verdict'],r.alerts.map(a=>[a.t,a.tl||'',a.sev,a.name,a.host,a.v]));r.alerts.forEach(a=>{if(a.notes){room(30);doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text(a.name,M,y);y+=4;para(a.notes,'courier');}});}else para('None.');
+ [['Emails sent',r.emails],['Follow ups for tomorrow',r.follow],['Other notes',r.other]].forEach(([h,v])=>{if(v){head(h);para(v);}});
+ const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120);doc.text(`Daily security report ${r.date}  |  Page ${i} of ${n}`,M,775);}
+ return doc.output('blob');
+};
+let embedded=false;try{embedded=window.self!==window.top;}catch(e){embedded=true;}
+
+const touchDay=()=>{if(!S.day.start){S.day.start=utc();}if(!S.day.date)S.day.date=today();};
+const stepIds=k=>PH[k].groups.flatMap(g=>g.steps.map(s=>k+'-'+s.id));
+const stepById=(k,id)=>PH[k].groups.flatMap(g=>g.steps).find(s=>k+'-'+s.id===id);
+const linkHTML=([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
+const stepHTML=(k,s,scope)=>{
+ const id=k+'-'+s.id,on=!!S.checks[scope][id];
+ const links=s.links?s.links.map(linkHTML).join(''):s.link?linkHTML(s.link):'';
+ return `<li class="step${on?' done':''}"><input type="checkbox" id="${id}" data-k="${k}"${on?' checked':''}><div><label for="${id}">${esc(s.t)}</label>${s.d?`<p>${esc(s.d)}${s.why?` <button type="button" class="why" data-why="${id}" aria-expanded="false">Why?</button>`:''}</p>`:''}${s.why?`<p class="whyt" id="why-${id}" hidden>${esc(s.why)}</p>`:''}${s.cmd?`<code>${esc(s.cmd)}</code>`:''}${links?`<div>${links}</div>`:''}</div></li>`;
+};
+const renderSteps=k=>{const p=PH[k];$('#s-'+k).innerHTML=p.groups.map(g=>`<div class="grp">${g.h?`<h3>${esc(g.h)}</h3>`:''}<ul class="steps">${g.steps.map(s=>stepHTML(k,s,p.scope)).join('')}</ul></div>`).join('');};
+const countDone=keys=>{const ids=keys.flatMap(stepIds);return[ids.filter(id=>S.checks[PH[id.split('-')[0]].scope][id]).length,ids.length];};
+
+const buildTabs=()=>{let pg='';$('#tabs').innerHTML=TABS.map(([k,t,g])=>{let pre='';if(g!==pg){pre=GLAB[g]?`<span class="glab g-${g}">${GLAB[g]}</span>`:'';pg=g;}return `${pre}<button role="tab" class="g-${g}" id="tab-${k}" data-tab="${k}" aria-selected="false">${t}<small></small></button>`;}).join('');};
+const updateTabs=()=>{TABS.forEach(([k])=>{const b=$('#tab-'+k);if(!b)return;const on=tabOf(S.view)===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;const keys=PH[k]?[k]:null;b.querySelector('small').textContent=keys?(([a,n])=>`${a}/${n}`)(countDone(keys)):'';});};
+const renderSub=()=>{$$('.subnav').forEach(el=>{const me=el.dataset.sub;const[a,n]=countDone(ALERT);el.innerHTML=ALERT.map(v=>`<button type="button" data-view="${v}"${v===me?' aria-current="step"':''}>${VNAME[v]}</button>`).join('')+`<small>${esc(S.cur.name||(S.cur.start?'Untitled alert':'No alert open'))} · ${n?Math.round(a/n*100):0}%</small>`;});};
+const show=(v,scroll)=>{
+ if(!VIEWS.includes(v))v='hub';
+ S.view=v;if(ALERT.includes(v))S.lastAlert=v;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+v);updateTabs();
+ const i=VIEWS.indexOf(v);$('#prev').disabled=i===0;$('#next').disabled=i===VIEWS.length-1;
+ $('#next').textContent=i<VIEWS.length-1?`Next: ${VNAME[VIEWS[i+1]]} →`:'Next →';
+ if(v==='report')renderReport();
+ if(scroll){const top=$('main').offsetTop-60;if(window.scrollY>top)window.scrollTo({top});}
+ save();
+};
+
+const renderToday=()=>{$$('[data-today]').forEach(el=>{const k=el.dataset.today;el.innerHTML=`<span>Status today</span><div class="opts">${[['ok','Normal'],['act','Needs action'],['na','Skipped']].map(([v,t])=>`<button type="button" class="st-${v}" data-st="${k}:${v}" aria-pressed="${S.day.status[k]===v}">${t}</button>`).join('')}</div>`;});};
+const renderMetrics=()=>{['coverage','exposure'].forEach(sec=>{$('#m-'+sec).innerHTML=MET.filter(m=>m[2]===sec).map(([k,l])=>`<label class="f">${esc(l)}<input type="number" min="0" inputmode="numeric" id="m-${k}" data-m="${k}" value="${esc(S.day.m[k]??'')}"></label>`).join('');});};
+
+const renderStatus=()=>{
+ $('#st-start').innerHTML=S.day.start?`${esc(hm(S.day.start))} UTC<span class="loc2"> · ${esc(lt(S.day.start,false,false))}</span>`:'';
+ $('#dayWrap').hidden=!S.day.start;$('#startDay').hidden=!!S.day.start;
+ $('#st-open').textContent=S.finds.filter(isOpen).length;
+ const[a,n]=countDone(DAILY);const pct=n?Math.round(a/n*100):0;
+ $('#bar').style.width=pct+'%';$('#st-pct').textContent=pct+'%';
+ const stale=S.day.date&&S.day.date!==today();
+ $('#stale').hidden=!stale;if(stale)$('#staleTxt').textContent=`This page still has checks from ${niceDate(S.day.date)}.`;
+};
+
+/* findings */
+const opt=(arr,v)=>arr.map(s=>`<option${s===v?' selected':''}>${s}</option>`).join('');
+const findSum=(f)=>{const[u,l]=urg(f);return `<span class="u u-${u}">${l}</span><span class="fid">${esc(f.id||'New finding')}</span><span>${esc(f.p||'')}</span><span class="fst">${esc(f.st)}</span>`;};
+const renderFinds=(openIdx)=>{
+ $('#finds').innerHTML=S.finds.length?S.finds.map((f,i)=>`<details class="find" id="find-${i}"${i===openIdx?' open':''}><summary>${findSum(f)}</summary><div class="fbody"><div class="grid">
+  <label class="f">CVE or name<input id="f${i}-id" data-fi="${i}" data-fk="id" value="${esc(f.id)}" placeholder="CVE-2026-12345" spellcheck="false"></label>
+  <label class="f">Product<input id="f${i}-p" data-fi="${i}" data-fk="p" value="${esc(f.p)}" placeholder="Chrome, Java, Windows"></label>
+  <label class="f">Severity<select id="f${i}-sev" data-fi="${i}" data-fk="sev">${opt(['Critical','High','Medium','Low'],f.sev)}</select></label>
+  <label class="f">We run it?<select id="f${i}-run" data-fi="${i}" data-fk="run">${opt(['Unknown','Yes','No'],f.run)}</select></label>
+  <label class="f">Machines<input id="f${i}-n" data-fi="${i}" data-fk="n" value="${esc(f.n)}" placeholder="12 (2 servers)"></label>
+  <label class="f">Owner<input id="f${i}-own" data-fi="${i}" data-fk="own" value="${esc(f.own)}" placeholder="Server team"></label>
+  <label class="f">Status<select id="f${i}-st" data-fi="${i}" data-fk="st">${opt(['Open','Sent','Fixed','Not affected'],f.st)}</select></label>
+  <label class="f wide">Action or notes<input id="f${i}-act" data-fi="${i}" data-fk="act" value="${esc(f.act)}" placeholder="Apply KB, update to latest version"></label></div>
+  <div class="row"><label class="chk"><input type="checkbox" id="f${i}-kev" data-fi="${i}" data-fk="kev"${f.kev?' checked':''}>Actively exploited (KEV)</label><label class="chk"><input type="checkbox" id="f${i}-inet" data-fi="${i}" data-fk="inet"${f.inet?' checked':''}>Internet facing</label><label class="chk"><input type="checkbox" id="f${i}-eol" data-fi="${i}" data-fk="eol"${f.eol?' checked':''}>End of life</label><button class="btn ghost sm" style="margin-left:auto" data-act="delFind" data-i="${i}">Remove</button></div>
+ </div></details>`).join(''):'<p class="empty">No findings yet. Add one for each vulnerability worth tracking.</p>';
+ renderOpenList();
+};
+const renderOpenList=()=>{const o=S.finds.map((f,i)=>[f,i]).filter(([f])=>isOpen(f)).sort((a,b)=>URANK[urg(a[0])[0]]-URANK[urg(b[0])[0]]);$('#openList').innerHTML=o.length?o.map(([f])=>`<li>${findSum(f)}</li>`).join(''):'<li class="empty">No open findings.</li>';};
+
+/* triage */
+const renderTriage=()=>{
+ $('#tq').innerHTML=TQ.map(q=>`<div class="tq"><p>${esc(q.q)}</p>${q.hint?`<p class="hint">${esc(q.hint)}</p>`:''}<div class="opts">${q.o.map(([v,t])=>`<button type="button" data-tq="${q.k}:${v}" aria-pressed="${S.cur[q.k]===v}">${esc(t)}</button>`).join('')}</div></div>`).join('');
+ renderVerdict();
+};
+const verdict=()=>{
+ const c=S.cur,left=TQ.filter(q=>!c[q.k]).length;
+ if(left)return['',`<strong>Answer all ${TQ.length} questions</strong><p>The suggestion appears here. ${left} left to answer.</p>`];
+ const why=[],unk=[];let sig=0;
+ if(c.parent==='susp'){sig++;why.push('Suspicious parent process: +1');}else if(c.parent==='unsure')unk.push('the parent process');else why.push('Parent process looks normal: +0');
+ if(c.cmdline==='susp'){sig++;why.push('Suspicious command line: +1');}else if(c.cmdline==='unsure')unk.push('the command line');else why.push('Command line looks normal: +0');
+ if(c.rep==='bad'){sig+=2;why.push('Malicious reputation: +2');}else if(c.rep==='none')unk.push('hash, IP and domain reputation');else why.push('Reputation clean or unknown: +0 (clean does not prove safe)');
+ const urgs=[];
+ if(c.action==='detect')urgs.push('it was detection only, so the activity may have finished');
+ if(c.action==='killed')urgs.push('the process was stopped, but it may have partly run first');
+ if(c.account==='admin')urgs.push('an admin account is involved');
+ if(c.account==='service')urgs.push('a service account is involved');
+ if(c.device==='server')urgs.push('it is a server');
+ const urgList=urgs.length?`<ul>${urgs.map(u=>`<li>${u}</li>`).join('')}</ul>`:'';
+ const urgTxt=urgs.length?`<p>Urgency is higher because:</p>${urgList}`:'';
+ const unkTxt=unk.length?`<p>Still to check: ${unk.join(', ')}.</p>`:'';
+ const contain=c.device==='server'?'This is a server, so talk to your lead before containing anything.':'Contain the host following your team\'s process, then work through Respond.';
+ let cls,head,body;
+ if(c.expected==='yes'&&c.rep==='bad'){cls='danger';head='Escalate: this does not add up';body='<p>Someone said the activity was expected, but the reputation check came back malicious. Bring it to your lead before closing.</p>';}
+ else if(c.expected==='yes'){cls='ok';head='Likely benign (authorized activity)';body='<p>Record who confirmed it and how, like a ticket number or message. Close it with your team\'s benign or false positive tag. Ask your lead before creating any exclusion.</p>'+(sig>=2?'<p>The behavior still looks malicious, so make sure the confirmation came from someone who would really know.</p>':'');}
+ else if(sig>=2){cls='danger';head='Likely true positive';body=`<p>Strong signs of malicious activity. Notify your lead. ${c.action==='blocked'?'Falcon blocked it, so confirm nothing else ran, find how it got there (email, download, USB), and check other hosts for the same thing.':contain}</p>${urgTxt}${unkTxt}`;}
+ else if(sig===1){cls='warn';head='Investigate more before deciding';body=`<p>One malicious sign is not enough to call it. Search events for this host and user over the last 7 days, check other hosts for the same file or command, and finish any open checks. Still unsure? Escalate.</p>${unkTxt}${urgTxt}`;}
+ else if(unk.length){cls='warn';head='Not enough information yet';body=`${unkTxt}<p>Finish those checks before making a call.</p>${urgTxt}`;}
+ else{cls='ok';head='Likely false positive';body=`<p>Nothing in the behavior looks malicious. Check whether it is legitimate software being flagged, document why, and close it as a false positive.</p><p>Remember: built-in Windows tools and custom attacker tools often scan clean, so your call should rest on the parent process and command line, not reputation alone.</p>${urgs.length?`<p>A quick check with your lead before closing is a good idea, because:</p>${urgList}`:''}`;}
+ return[cls,`<strong>${head}</strong>${body}<details><summary>Why this suggestion</summary><ul>${why.map(w=>`<li>${w}</li>`).join('')}</ul><p>Malicious signs: ${sig}. Two or more suggests a true positive, one means investigate more, and zero with nothing left to check suggests a false positive. The action, account and device change how urgent it is, not whether it is malicious.</p></details><p class="small">This is a learning aid, not a verdict. You and your lead make the call.</p>`];
+};
+const renderVerdict=()=>{const[cls,html]=verdict();const v=$('#verdict');v.className=cls;v.innerHTML=html;};
+
+const renderLog=()=>{$('#log').innerHTML=S.cur.log.length?S.cur.log.map((l,i)=>`<li><time>${esc(String(l.t).slice(11,19))} UTC</time><small class="small">${esc(lt(l.t))}</small><span>${esc(l.x)}</span><button class="x" data-act="delLog" data-i="${i}" aria-label="Remove entry">×</button></li>`).join(''):'<li class="empty">Nothing logged yet. Check a step above or add your own entry.</li>';};
+const val=k=>String(S.cur[k]??'').trim();
+const notesText=()=>{
+ const c=S.cur,L=['ALERT NOTES'];
+ if(c.start)L.push(`Started: ${both(c.start)}`);
+ L.push(`Written: ${both(utc())}`,'',`Alert: ${val('name')||'not recorded'}`,`Severity: ${val('sev')||'not recorded'}`,
+  `Host: ${val('host')||'not recorded'}${c.device?` (${lab('device',c.device)})`:''}`,
+  `User: ${val('user')||'not recorded'}${c.account?` (${lab('account',c.account)})`:''}`,
+  `Action taken: ${lab('action',c.action)||'not recorded'}`,`MITRE: ${val('mitre')||'not recorded'}`,
+  `Verdict: ${{tp:'True positive',benign:'Benign (authorized activity)',fp:'False positive',esc:'Escalated'}[c.verdict]||'not decided'}`);
+ [['Process chain','chain'],['Command line','cmd'],['IOCs','iocs'],['Lookup results','osint']].forEach(([h,k])=>{if(val(k))L.push('',h+':',val(k));});
+ if(c.log.length)L.push('','Actions taken (UTC, local time in parentheses):',...c.log.map(l=>`${both(String(l.t))}  ${l.x}`));
+ if(val('summary'))L.push('','Summary:',val('summary'));
+ return L.join('\n');
+};
+const renderDone=()=>{$('#done').innerHTML=S.done.length?S.done.map((d,i)=>`<li class="row" style="margin:0;padding:5px 0;border-bottom:1px solid var(--line)"><code>${esc(hmBoth(d.t))}</code><b>${esc(d.name||'Unnamed alert')}</b><span>${esc(d.host||'')}</span><span class="u u-${d.v==='tp'||d.v==='esc'?'urgent':'normal'}">${esc(VL[d.v]||'')}</span><button class="btn ghost sm" style="margin-left:auto" data-act="copyDone" data-i="${i}">Copy notes</button></li>`).join(''):'<li>No alerts finished today.</li>';};
+
+/* report */
+const snap=()=>{
+ const date=S.day.date||today();
+ return {date,by:S.by,start:S.day.start,gen:utc(),
+  checks:DAILY.map(k=>{const ids=stepIds(k);return {name:SEC[k],st:STL[S.day.status[k]]||'Not recorded',cls:S.day.status[k]||'na',notes:String(S.day.dn[k]||'').trim(),done:ids.filter(id=>S.checks.day[id]).length,total:ids.length};}),
+  metrics:MET.map(([k,l])=>({l,v:S.day.m[k]??''})).filter(x=>x.v!==''),
+  finds:S.finds.filter(f=>isOpen(f)||f.upd===date).map(f=>({id:f.id,p:f.p,sev:f.sev,kev:f.kev,inet:f.inet,eol:f.eol,run:f.run,n:f.n,own:f.own,st:f.st,act:f.act,u:urg(f)[1],ur:urg(f)[0]})).sort((a,b)=>URANK[a.ur]-URANK[b.ur]),
+  alerts:S.done.map(d=>({t:hm(d.t),tl:lt(d.t),name:d.name||'Unnamed alert',sev:d.sev||'',host:d.host||'',v:VL[d.v]||'',notes:d.notes||''})),
+  emails:String(S.day.emails||'').trim(),follow:String(S.day.follow||'').trim(),other:String(S.day.other||'').trim()};
+};
+const cell=s=>esc(s).replace(/\n/g,'<br>');
+const yn=b=>b?'Yes':'No';
+const repHTML=r=>{
+ const meta=[niceDate(r.date),r.by?`Prepared by ${r.by}`:'',r.start?`Started ${hmBoth(r.start)}`:'',`Generated ${both(r.gen)}`].filter(Boolean).map(esc).join(' · ');
+ let h=`<h1>Daily security report</h1><p class="meta">${meta}</p><h2>Daily checks</h2><table><thead><tr><th>Check</th><th>Status</th><th>Steps</th><th>Notes</th></tr></thead><tbody>${r.checks.map(c=>`<tr><td>${esc(c.name)}</td><td class="s-${esc(c.cls)}">${esc(c.st)}</td><td>${c.done}/${c.total}</td><td>${cell(c.notes)}</td></tr>`).join('')}</tbody></table>`;
+ if(r.metrics.length)h+=`<h2>Numbers</h2><table><thead><tr>${r.metrics.map(m=>`<th>${esc(m.l)}</th>`).join('')}</tr></thead><tbody><tr>${r.metrics.map(m=>`<td>${esc(m.v)}</td>`).join('')}</tr></tbody></table>`;
+ h+=`<h2>Findings</h2>`+(r.finds.length?`<table><thead><tr><th>Urgency</th><th>CVE or name</th><th>Product</th><th>Severity</th><th>Exploited</th><th>We run it</th><th>Machines</th><th>Owner</th><th>Status</th><th>Action</th></tr></thead><tbody>${r.finds.map(f=>`<tr><td>${esc(f.u)}</td><td>${esc(f.id)}</td><td>${esc(f.p)}</td><td>${esc(f.sev)}</td><td>${yn(f.kev)}</td><td>${esc(f.run)}</td><td>${esc(f.n)}</td><td>${esc(f.own)}</td><td>${esc(f.st)}</td><td>${cell(f.act)}</td></tr>`).join('')}</tbody></table>`:'<p>No open findings.</p>');
+ h+=`<h2>Alerts worked</h2>`+(r.alerts.length?`<table><thead><tr><th>UTC</th><th>Local</th><th>Severity</th><th>Alert</th><th>Host</th><th>Verdict</th></tr></thead><tbody>${r.alerts.map(a=>`<tr><td>${esc(a.t)}</td><td>${esc(a.tl||'')}</td><td>${esc(a.sev)}</td><td>${esc(a.name)}</td><td>${esc(a.host)}</td><td>${esc(a.v)}</td></tr>`).join('')}</tbody></table>${r.alerts.map(a=>a.notes?`<h3>${esc(a.name)}</h3><pre>${esc(a.notes)}</pre>`:'').join('')}`:'<p>None.</p>');
+ if(r.emails)h+=`<h2>Emails sent</h2><p>${cell(r.emails)}</p>`;
+ if(r.follow)h+=`<h2>Follow ups for tomorrow</h2><p>${cell(r.follow)}</p>`;
+ if(r.other)h+=`<h2>Other notes</h2><p>${cell(r.other)}</p>`;
+ return h;
+};
+const DOC_CSS='body{font:14px/1.5 "Segoe UI",Arial,sans-serif;color:#1b2430;max-width:960px;margin:24px auto;padding:0 16px}h1{font-size:24px;color:#0b1f33;margin:0 0 4px}h2{font-size:17px;color:#0b6f8c;margin:18px 0 6px;border-bottom:2px solid #d4e6ee;padding-bottom:2px}h3{font-size:14px;margin:10px 0 4px}.meta{color:#5a6672;margin:0 0 10px}table{border-collapse:collapse;width:100%;margin:4px 0}th,td{border:1px solid #cfd8e0;padding:5px 8px;text-align:left;vertical-align:top}th{background:#e3eef4}.s-ok{color:#1e7a3e;font-weight:600}.s-act{color:#b42318;font-weight:600}.s-na{color:#5a6672}pre{white-space:pre-wrap;font:12.5px/1.4 Consolas,monospace;background:#eef3f6;padding:8px;border-radius:3px}@media print{body{margin:0;max-width:none}}';
+const docHTML=r=>`<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Daily security report ${esc(r.date)}</title><style>${DOC_CSS}</style></head><body>${repHTML(r)}</body></html>`;
+const md=s=>String(s??'').replace(/\|/g,'\\|').replace(/\r?\n/g,'<br>');
+const repMD=r=>{
+ const L=[`# Daily security report: ${r.date}`,'',[niceDate(r.date),r.by&&`Prepared by ${r.by}`,r.start&&`Started ${hmBoth(r.start)}`,`Generated ${both(r.gen)}`].filter(Boolean).join(' · '),'','## Daily checks','','| Check | Status | Steps | Notes |','|---|---|---|---|',...r.checks.map(c=>`| ${md(c.name)} | ${md(c.st)} | ${c.done}/${c.total} | ${md(c.notes)} |`)];
+ if(r.metrics.length)L.push('','## Numbers','',`| ${r.metrics.map(m=>md(m.l)).join(' | ')} |`,`|${r.metrics.map(()=>'---').join('|')}|`,`| ${r.metrics.map(m=>md(m.v)).join(' | ')} |`);
+ L.push('','## Findings','');
+ if(r.finds.length)L.push('| Urgency | CVE or name | Product | Severity | Exploited | We run it | Machines | Owner | Status | Action |','|---|---|---|---|---|---|---|---|---|---|',...r.finds.map(f=>`| ${md(f.u)} | ${md(f.id)} | ${md(f.p)} | ${md(f.sev)} | ${yn(f.kev)} | ${md(f.run)} | ${md(f.n)} | ${md(f.own)} | ${md(f.st)} | ${md(f.act)} |`));else L.push('No open findings.');
+ L.push('','## Alerts worked','');
+ if(r.alerts.length){L.push('| UTC | Local | Severity | Alert | Host | Verdict |','|---|---|---|---|---|---|',...r.alerts.map(a=>`| ${md(a.t)} | ${md(a.tl||'')} | ${md(a.sev)} | ${md(a.name)} | ${md(a.host)} | ${md(a.v)} |`));r.alerts.forEach(a=>{if(a.notes)L.push('',`### ${a.name}`,'','```',a.notes,'```');});}else L.push('None.');
+ [['Emails sent',r.emails],['Follow ups for tomorrow',r.follow],['Other notes',r.other]].forEach(([h,v])=>{if(v)L.push('',`## ${h}`,'',v);});
+ return L.join('\n');
+};
+const repTXT=r=>{
+ const L=['DAILY SECURITY REPORT',niceDate(r.date),...(r.by?[`Prepared by: ${r.by}`]:[]),...(r.start?[`Started: ${both(r.start)}`]:[]),`Generated: ${both(r.gen)}`,'','DAILY CHECKS',...r.checks.map(c=>`- ${c.name}: ${c.st} (${c.done}/${c.total} steps)${c.notes?`\n    ${c.notes.replace(/\n/g,'\n    ')}`:''}`)];
+ if(r.metrics.length)L.push('','NUMBERS',...r.metrics.map(m=>`- ${m.l}: ${m.v}`));
+ L.push('','FINDINGS',...(r.finds.length?r.finds.map(f=>`- [${f.u}] ${f.id||'No ID'} | ${f.p||'Product not listed'} | ${f.sev}${f.kev?' | exploited':''} | we run it: ${f.run}${f.n?` (${f.n})`:''} | owner: ${f.own||'?'} | ${f.st}${f.act?`\n    ${f.act}`:''}`):['None open.']));
+ L.push('','ALERTS WORKED',...(r.alerts.length?r.alerts.map(a=>`- ${a.t} UTC${a.tl?` (${a.tl})`:''} | ${a.sev||'?'} | ${a.name} | ${a.host||'?'} | ${a.v}`):['None.']));
+ [['EMAILS SENT',r.emails],['FOLLOW UPS FOR TOMORROW',r.follow],['OTHER NOTES',r.other]].forEach(([h,v])=>{if(v)L.push('',h,v);});
+ return L.join('\n');
+};
+const csvq=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+const repCSV=r=>{
+ const rows=[['Date','Type','Item','Status','Details','Owner','Machines','Time']];
+ r.checks.forEach(c=>rows.push([r.date,'Check',c.name,c.st,`${c.done}/${c.total} steps. ${c.notes}`.trim(),'','','']));
+ r.metrics.forEach(m=>rows.push([r.date,'Number',m.l,m.v,'','','','']));
+ r.finds.forEach(f=>rows.push([r.date,'Finding',[f.id,f.p].filter(Boolean).join(' '),f.st,`Urgency: ${f.u}. Severity: ${f.sev}. Exploited: ${yn(f.kev)}. Internet facing: ${yn(f.inet)}. End of life: ${yn(f.eol)}. We run it: ${f.run}. ${f.act}`.trim(),f.own,f.n,'']));
+ r.alerts.forEach(a=>rows.push([r.date,'Alert',a.name,a.v,`Severity: ${a.sev}. Host: ${a.host}`,'','',`${a.t} UTC${a.tl?` (${a.tl})`:''}`]));
+ [['Emails sent',r.emails],['Follow up',r.follow],['Note',r.other]].forEach(([t,v])=>{if(v)rows.push([r.date,t,'','',v,'','','']);});
+ return '\uFEFF'+rows.map(x=>x.map(csvq).join(',')).join('\r\n');
+};
+const renderReport=()=>{$('#preview').innerHTML=repHTML(snap());$('#r-date').value=S.day.date||today();$('#r-by').value=S.by||'';};
+const histHTML=()=>S.history.length?S.history.slice().reverse().map(h=>{const r=h.r;const acts=r.checks.filter(c=>c.cls==='act').length;return `<li><b>${esc(niceDate(r.date))}</b><span class="small">${r.finds.length} findings · ${r.alerts.length} alerts${acts?` · ${acts} needed action`:''}</span><span class="row"><button class="btn ghost sm" data-act="hPDF" data-d="${esc(r.date)}">PDF</button><button class="btn ghost sm" data-act="hHTML" data-d="${esc(r.date)}">HTML</button><button class="btn ghost sm" data-act="hCSV" data-d="${esc(r.date)}">CSV</button><button class="btn ghost sm" data-act="hMD" data-d="${esc(r.date)}">MD</button><button class="btn ghost sm" data-act="hDel" data-d="${esc(r.date)}">Delete</button></span></li>`;}).join(''):'<li class="empty">No saved reports yet.</li>';
+const renderHist=()=>{$('#hist').innerHTML=histHTML();};
+const hasContent=r=>r.checks.some(c=>c.cls!=='na'||c.notes||c.done)||r.metrics.length||r.alerts.length||r.emails||r.follow||r.other;
+const pushHist=r=>{S.history=S.history.filter(h=>h.r.date!==r.date);S.history.push({r});S.history.sort((a,b)=>a.r.date<b.r.date?-1:1);if(S.history.length>90)S.history=S.history.slice(-90);};
+const histGet=d=>S.history.find(h=>h.r.date===d)?.r;
+const fname=(r,ext)=>`security-report-${r.date}.${ext}`;
+const printReport=r=>{
+ $('#printArea').innerHTML=`<div class="paper">${repHTML(r)}</div>`;
+ const old=document.title;document.title=`Security report ${r.date}`;
+ const restore=()=>{document.title=old;window.removeEventListener('afterprint',restore);};
+ window.addEventListener('afterprint',restore);
+ try{window.print();}catch(e){restore();toast('Printing is blocked here. Export HTML and print that file.');}
+ setTimeout(()=>{if(document.title!==old&&!matchMedia('print').matches)document.title=old;},3000);
+};
+
+/* weekly */
+const secondTue=(y,m)=>{const f=new Date(y,m,1);return new Date(y,m,1+((9-f.getDay())%7)+7);};
+const fmtD=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const renderPT=()=>{
+ const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+ const p=secondTue(n.getFullYear(),n.getMonth());
+ const next=p<t?secondTue(n.getFullYear(),n.getMonth()+1):p;
+ const days=Math.round((next-t)/864e5);
+ const lag=Math.max(0,+S.lag||0);const land=new Date(next);land.setDate(land.getDate()+lag);
+ $('#pt').textContent=days===0?'Today':`${fmtD(next)}, in ${days} day${days===1?'':'s'}`;
+ $('#pt2').textContent=lag?`Your patches land about ${fmtD(land)}. Verify after that.`:'Microsoft usually releases around 10 AM Pacific.';
+ const eol=new Date(2027,0,12),d16=Math.round((eol-t)/864e5);
+ $('#eol16').textContent=d16>0?`Jan 12, 2027, in ${d16} day${d16===1?'':'s'}`:(d16===0?'Today (Jan 12, 2027)':'Jan 12, 2027 (passed)');
+};
+const monday=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
+const renderWeek=()=>{const cur=monday(),[a,n]=countDone(['vuln','cleanup']),old=S.week&&S.week!==cur;$$('.wk').forEach(el=>{el.innerHTML=old?`<span class="wkold">These checks are from the week of ${esc(niceDate(S.week))}.</span> <button class="btn sm" data-act="weekNow">Start this week</button>`:`Week of ${esc(niceDate(cur))} · ${a} of ${n} weekly checks done`;});};
+const weekOf=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
+const emailText=()=>{
+ const rows=S.finds.filter(isOpen).slice().sort((a,b)=>URANK[urg(a)[0]]-URANK[urg(b)[0]]);
+ const L=[`Subject: Weekly vulnerability summary, week of ${weekOf()}`,'','Hi,','',rows.length?`Here are this week's vulnerabilities that may need attention, most urgent first.`:`I didn't find any new vulnerabilities this week that look like they need action.`];
+ rows.forEach((f,i)=>{
+  const id=String(f.id||'').trim().toUpperCase();
+  L.push('',`${i+1}. ${id||'No CVE ID'} | ${String(f.p||'').trim()||'Product not listed'} | ${f.sev}${f.kev?' | Actively exploited (on CISA KEV)':''}${f.eol?' | End of life':''}`,`   Urgency: ${urg(f)[1]}`,`   Affects us: ${f.run}${f.n?` (${f.n})`:''}${f.inet?', internet facing':''}`);
+  if(f.own)L.push(`   Owner: ${f.own}`);
+  if(String(f.act||'').trim())L.push(`   Recommended action: ${String(f.act).trim()}`);
+  L.push(`   Status: ${f.st}`);
+  if(/^CVE-\d{4}-\d{4,}$/.test(id))L.push(`   Details: https://nvd.nist.gov/vuln/detail/${id}`);
+ });
+ L.push('','Let me know if you want me to look deeper into any of these.');
+ return L.join('\n');
+};
+
+const renderRef=()=>{
+ $('#mitre').innerHTML=MITRE.map(([id,n,tac,looks,fp,path])=>`<article><a href="https://attack.mitre.org/techniques/${path}/" target="_blank" rel="noopener">${id} ↗</a><h4>${esc(n)}</h4><div class="tac">${esc(tac)}</div><dl><dt>In an alert</dt><dd>${esc(looks)}</dd><dt>Often harmless when</dt><dd>${esc(fp)}</dd></dl></article>`).join('');
+ $('#toolsList').innerHTML=TOOLS.map(([n,u,d])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a><span>${esc(d)}</span></li>`).join('');
+ $('#gloss').innerHTML=GLOSS.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('');
+};
+
+const syncFields=()=>{
+ $$('[data-f]').forEach(el=>{const v=S.cur[el.dataset.f]??'';if(el.value!==v)el.value=v;});
+ $$('[data-n]').forEach(el=>{el.value=S.notes[el.dataset.n]||'';});
+ $$('[data-dn]').forEach(el=>{el.value=S.day.dn[el.dataset.dn]||'';});
+ $$('[data-day]').forEach(el=>{el.value=el.dataset.day==='date'?(S.day.date||today()):(S.day[el.dataset.day]||'');});
+ $('#r-by').value=S.by||'';$('#lag').value=S.lag;
+};
+const applyTips=()=>{document.body.classList.toggle('notips',!S.tips);const b=$('#tipsBtn');b.textContent=S.tips?'Hide tips':'Show tips';b.setAttribute('aria-pressed',String(!S.tips));};
+const refresh=()=>{updateTabs();renderSub();renderStatus();renderWeek();$('#notesOut').value=notesText();$('#emailOut').value=emailText();renderVerdict();if(S.view==='report')$('#preview').innerHTML=repHTML(snap());save();};
+const resetAlert=()=>{S.cur={log:[]};S.checks.alert={};ALERT.forEach(renderSteps);renderTriage();syncFields();renderLog();};
+const renderAll=()=>{applyTips();Object.keys(PH).forEach(renderSteps);renderToday();renderMetrics();renderFinds();renderTriage();syncFields();renderLog();renderDone();renderPT();renderHist();show(S.view);refresh();};
+const newDay=()=>{const r=snap();if(hasContent(r))pushHist(r);S.day=freshDay();S.checks.day={};S.done=[];S.finds=S.finds.filter(isOpen);renderAll();show('hub',true);toast(hasContent(r)?`Saved ${niceDate(r.date)} to history. Ready for today.`:'Ready for today.');};
+
+const ACT={
+ prev:()=>{const i=VIEWS.indexOf(S.view);if(i>0)show(VIEWS[i-1],true);},
+ next:()=>{const i=VIEWS.indexOf(S.view);if(i<VIEWS.length-1)show(VIEWS[i+1],true);},
+ tips:()=>{S.tips=!S.tips;applyTips();save();},
+ startDay:()=>{touchDay();refresh();toast('Day started');},
+ addFind:()=>{const d=today();S.finds.push({id:'',p:'',sev:'High',kev:false,inet:false,eol:false,run:'Unknown',n:'',own:'',st:'Open',act:'',added:d,upd:d});touchDay();renderFinds(S.finds.length-1);refresh();const el=$(`#f${S.finds.length-1}-id`);if(el)el.focus();},
+ delFind:b=>confirmTap(b,()=>{S.finds.splice(+b.dataset.i,1);renderFinds();refresh();}),
+ addLog:()=>{const inp=$('#logIn'),x=inp.value.trim();if(!x)return;if(!S.cur.start)S.cur.start=utc();S.cur.log.push({t:utc(),x});inp.value='';renderLog();refresh();},
+ delLog:b=>{const step=S.cur.log[+b.dataset.i]?.id;S.cur.log.splice(+b.dataset.i,1);if(step){delete S.checks.alert[step];renderSteps('respond');}renderLog();refresh();},
+ copyNotes:()=>copy(notesText(),$('#notesOut')),
+ copyEmail:()=>copy(emailText(),$('#emailOut')),
+ copyDone:b=>copy(S.done[+b.dataset.i]?.notes||''),
+ finish:()=>{
+  if(!S.cur.verdict){toast('Pick a verdict in the form first');$('#d-verdict').focus();return;}
+  touchDay();S.done.push({t:utc(),name:val('name'),sev:val('sev'),host:val('host'),v:S.cur.verdict,notes:notesText()});
+  resetAlert();renderDone();refresh();toast('Saved to today\'s report.');
+ },
+ discard:b=>confirmTap(b,()=>{resetAlert();refresh();toast('Alert cleared');}),
+ expPDF:async b=>{const r=snap();let blob;b.disabled=true;toast('Building PDF...');try{blob=await makePDF(r);}catch(e){b.disabled=false;toast('Opening print. Choose Save as PDF.');printReport(r);return;}b.disabled=false;await download(fname(r,'pdf'),blob,'application/pdf');},
+ expHTML:()=>{const r=snap();download(fname(r,'html'),docHTML(r),'text/html');},
+ expCSV:()=>{const r=snap();download(fname(r,'csv'),repCSV(r),'text/csv');},
+ expMD:()=>{const r=snap();download(fname(r,'md'),repMD(r),'text/markdown');},
+ expTXT:()=>{const r=snap();download(fname(r,'txt'),repTXT(r),'text/plain');},
+ copyRep:async()=>{const r=snap(),html=docHTML(r),txt=repMD(r);
+  try{if(window.ClipboardItem&&navigator.clipboard?.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);toast('Copied with formatting. Paste into BookStack.');}else{await navigator.clipboard.writeText(txt);toast('Copied as Markdown.');}}
+  catch(e){toast('Copy blocked here. Use HTML or Markdown export.');}},
+ saveHist:()=>{const r=snap();pushHist(r);renderHist();save();toast(`Saved ${niceDate(r.date)} to history`);},
+ newDay:b=>{if(b&&b.closest('#p-report'))confirmTap(b,newDay);else newDay();},
+ hPDF:async b=>{const r=histGet(b.dataset.d);if(!r)return;try{await download(fname(r,'pdf'),await makePDF(r),'application/pdf');}catch(e){printReport(r);}},
+ hHTML:b=>{const r=histGet(b.dataset.d);if(r)download(fname(r,'html'),docHTML(r),'text/html');},
+ hCSV:b=>{const r=histGet(b.dataset.d);if(r)download(fname(r,'csv'),repCSV(r),'text/csv');},
+ hMD:b=>{const r=histGet(b.dataset.d);if(r)download(fname(r,'md'),repMD(r),'text/markdown');},
+ hDel:b=>confirmTap(b,()=>{S.history=S.history.filter(h=>h.r.date!==b.dataset.d);renderHist();save();}),
+ weekNow:()=>{S.checks.week={};S.week=monday();renderSteps('vuln');renderSteps('cleanup');refresh();toast('Ready for this week');},
+ newWeek:b=>confirmTap(b,()=>{S.checks.week={};S.week='';renderSteps('vuln');renderSteps('cleanup');refresh();toast('Ready for a new week');}),
+ clearAll:b=>confirmTap(b,()=>{S=fresh();try{localStorage.removeItem(KEY);}catch(e){}renderAll();toast('All saved data cleared');})
+};
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){const k=b.dataset.tab;show(k==='alert'?(ALERT.includes(S.view)?S.view:(S.lastAlert||'read')):k);return;}
+ if(b.dataset.view){show(b.dataset.view,true);return;}
+ if(b.dataset.tq){const[k,v]=b.dataset.tq.split(':');S.cur[k]=S.cur[k]===v?'':v;if(!S.cur.start)S.cur.start=utc();syncFields();renderTriage();refresh();return;}
+ if(b.dataset.st){const[k,v]=b.dataset.st.split(':');S.day.status[k]=S.day.status[k]===v?'':v;touchDay();renderToday();refresh();return;}
+ if(b.dataset.why){const w=$('#why-'+b.dataset.why);w.hidden=!w.hidden;b.setAttribute('aria-expanded',String(!w.hidden));b.textContent=w.hidden?'Why?':'Hide';return;}
+ const a=b.dataset.act;if(a&&ACT[a])ACT[a](b);
+});
+document.addEventListener('change',e=>{
+ const t=e.target;if(!t.matches('.step>input[type=checkbox]'))return;
+ const k=t.dataset.k,p=PH[k],id=t.id;
+ if(t.checked)S.checks[p.scope][id]=true;else delete S.checks[p.scope][id];
+ t.closest('.step').classList.toggle('done',t.checked);
+ if(p.scope==='day')touchDay();
+ if(p.scope==='week'&&!S.week)S.week=monday();
+ if(p.scope==='alert'&&!S.cur.start)S.cur.start=utc();
+ if(k==='respond'){const st=stepById(k,id);if(t.checked)S.cur.log.push({t:utc(),x:st.log||st.t,id});else S.cur.log=S.cur.log.filter(l=>l.id!==id);renderLog();}
+ refresh();
+});
+document.addEventListener('input',e=>{
+ const t=e.target,d=t.dataset;
+ if(d.f){S.cur[d.f]=t.value;if(!S.cur.start)S.cur.start=utc();$$(`[data-f="${d.f}"]`).forEach(o=>{if(o!==t)o.value=t.value;});if(['device','account','action'].includes(d.f))renderTriage();}
+ else if(d.n){S.notes[d.n]=t.value;save();return;}
+ else if(d.dn){S.day.dn[d.dn]=t.value;touchDay();}
+ else if(d.m){S.day.m[d.m]=t.value;touchDay();}
+ else if(d.day){if(d.day==='date'){if(!t.value)return;S.day.date=t.value;}else{S.day[d.day]=t.value;touchDay();}}
+ else if(d.by){S.by=t.value;}
+ else if(d.lag){S.lag=Math.max(0,Math.min(60,+t.value||0));renderPT();}
+ else if(d.fi!==undefined){const i=+d.fi,f=S.finds[i];if(!f)return;f[d.fk]=t.type==='checkbox'?t.checked:t.value;f.upd=today();const sm=$(`#find-${i}>summary`);if(sm)sm.innerHTML=findSum(f);renderOpenList();}
+ else return;
+ refresh();
+});
+$('#logIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ACT.addLog();}});
+$('#tabs').addEventListener('keydown',e=>{
+ if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+ const cur=tabOf(S.view),i=TABS.findIndex(t=>t[0]===cur),j=i+(e.key==='ArrowRight'?1:-1);
+ if(j<0||j>=TABS.length)return;e.preventDefault();const k=TABS[j][0];show(k==='alert'?'read':k);$('#tab-'+k).focus();
+});
+const tick=()=>{
+ const d=new Date();
+ $('#clock').textContent=`${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+ $('#local').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+};
+const start=hot=>{
+ S=load(hot);
+ $('#embedNote').hidden=!embedded;
+ buildTabs();renderRef();renderAll();
+ tick();setInterval(tick,1000);
+ setInterval(()=>{renderStatus();},60000);
+};
+start({});
+}
+</script>
+</body>
+</html>
