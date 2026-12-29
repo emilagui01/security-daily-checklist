@@ -14,13 +14,14 @@ I'm early in my security career and wanted one place that keeps my day consisten
 |---|---|
 | Hub (daily) | Escalations and prioritized actions from a managed detection and response (MDR) team, such as Falcon Complete |
 | Messages (daily) | Threads where the managed team is waiting on a reply |
-| Coverage (daily) | Unmanaged devices, offline sensors, Reduced Functionality Mode, and an inventory cross-check |
-| Exposure (daily) | A fixed reading order for a vulnerability dashboard, outside sources, and a findings tracker with suggested urgency |
-| Report (daily) | Builds a daily report from everything above and exports it as PDF, HTML, CSV, Markdown or text |
+| Coverage (daily) | Unmanaged devices, offline sensors (worked out for you from two host counts), Reduced Functionality Mode, and an inventory cross-check |
+| Exposure (daily) | A fixed reading order for a vulnerability dashboard, outside sources, and a findings tracker with suggested urgency, KEV due dates, fix tracking and verify steps |
+| SIEM (daily) | An Active Directory check for a SIEM such as Wazuh: alert emails, dashboard only alerts, and whether events are still flowing |
+| Report (daily) | Builds a daily report from everything above, logs actions taken with who approved them, makes a one line log row for your wiki, shows trends, and exports as PDF, HTML, CSV, Markdown or text |
 | Vulns (weekly) | Patch Tuesday countdown with your patch delay, vendor sources, and a weekly summary email built from open findings |
-| Cleanup (weekly) | End of life servers, unauthorized software, outdated runtimes, and a Windows Server 2016 end of support countdown |
+| Cleanup (weekly) | End of life servers, unauthorized software, outdated runtimes, a missing sensor report, a Windows Server 2016 end of support countdown, and weekly SIEM reviews like a password spray check |
 | Alert (as needed) | Read, Triage, Respond and Document steps for when an alert lands on you, with a triage helper that explains its reasoning |
-| Reference | Alert severities, common MITRE ATT&CK techniques, free tools, and a glossary |
+| Reference | Alert severities, common MITRE ATT&CK techniques, free tools, Windows event IDs, failed sign-in codes, logon types, well-known SIDs, and a glossary |
 
 ## Features
 
@@ -28,7 +29,14 @@ I'm early in my security career and wanted one place that keeps my day consisten
 - Progress, notes and findings save automatically in your browser
 - Daily status for each check (Normal, Needs action, Skipped) plus notes that flow into the report
 - Findings get a suggested urgency based on whether they're exploited, internet facing, end of life, or not in use
-- Open findings carry over to the next day and feed the weekly summary email
+- Each finding tracks its KEV due date, fix, vendor link, re-check date and verify steps, and can copy a ready to send fix email for the owning team
+- A bar at the top shows re-checks and KEV due dates that are due or late
+- Open findings carry over to the next day and feed the weekly summary email, which groups CVEs that share one fix
+- Actions taken log: machine, action, reason and approver, with approval required for risky actions
+- One click log row for a daily results table on your wiki, as a table or a Markdown row
+- Trend lines for your daily numbers from saved days
+- Back up everything to one file and restore it on any computer
+- Optional link on each section to your own procedure page, saved only in your browser
 - Report history keeps past days so you can export them again
 - Flags checks left over from yesterday or last week
 - Times shown in UTC with local time beside them
@@ -42,6 +50,7 @@ I'm early in my security career and wanted one place that keeps my day consisten
 - **Content Security Policy.** The page tells the browser to block any connection to another site, so even a mistake in the code can't send data out.
 - **Your entries are treated as text.** Anything you paste, like a suspicious command line, is displayed as text and never run as code.
 - **Clear it anytime.** A "Clear all saved data" button wipes everything, which matters on shared computers.
+- **Backups stay with you.** A backup is a file you download and keep. Treat it like your exported reports.
 - **Keep real data where it belongs.** Exported reports contain whatever you typed, so store them with your team's work files and never commit them to this repo.
 
 ## Files in this repo
@@ -68,7 +77,7 @@ Inspired by [mperlingeiro/soc-workflow](https://github.com/mperlingeiro/soc-work
 
 Fonts: Rajdhani, Titillium Web and Share Tech Mono, used under the SIL Open Font License (license files included). Optional PDF export uses jsPDF and jsPDF-AutoTable (MIT License).
 
-This is a learning aid and not affiliated with CrowdStrike, Lansweeper or PDQ, so always follow your own team's procedures.
+This is a learning aid and not affiliated with CrowdStrike, Lansweeper, PDQ or Wazuh, so always follow your own team's procedures.
 
 ## What this demonstrates
 
@@ -76,5 +85,6 @@ This is a learning aid and not affiliated with CrowdStrike, Lansweeper or PDQ, s
 - Sensor coverage and asset hygiene
 - Risk based vulnerability prioritization and patch verification
 - Incident triage and response fundamentals
+- Active Directory monitoring with a SIEM, including Windows event IDs and alert tiers
 - Clear daily documentation and reporting
 - Privacy first front end design: local only storage, no third party requests, and a Content Security Policy

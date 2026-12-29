@@ -6,6 +6,7 @@
 <title>Security daily checklist</title>
 <meta name="claude:search" content="A compact daily checklist for an entry level security analyst whose detections are handled by a managed EDR team. You check the managed team's hub and messages, sensor coverage and a vulnerability dashboard, track findings with suggested urgency, and build a daily report you can export as PDF, HTML, CSV or Markdown. Weekly tabs cover Patch Tuesday and end of life cleanup, plus an alert triage section. Dark holographic HUD look with glowing cyan lines.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+
 <meta name="theme-color" content="#050b14">
 <link rel="icon" href="data:,">
 <style>
@@ -91,10 +92,11 @@ nav{background:rgba(5,11,20,.94);border-bottom:1px solid rgba(56,214,255,.25)}
 @media(max-width:899px){.glab{display:none}}
 @media(max-width:899px){#tabs .sep{display:none}}
 @media(max-width:600px){#tabs small{display:none}}
-.stale{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:7px 0;font-size:14px;color:var(--amb)}
+.stale{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding-block:7px;font-size:14px;color:var(--amb)}
 </style>
 <nav aria-label="Checklist sections"><div class="wrap" id="tabs" role="tablist"></div></nav>
 <div class="wrap stale" id="stale" hidden><span id="staleTxt"></span><button class="btn sm" data-act="newDay">Save it and start today</button></div>
+<div class="wrap stale due" id="due" hidden><span id="dueTxt"></span><button class="btn sm" data-view="exposure">Open findings</button></div>
 
 <style>
 main{padding-block:10px 4px}
@@ -171,52 +173,84 @@ textarea{min-height:56px;resize:vertical}
 .find>summary .fst{margin-left:auto;font-size:13px;color:var(--mute)}
 .fbody{padding:4px 9px 9px}
 .chk{display:flex;gap:7px;align-items:center;font-family:var(--h);font-weight:600;font-size:14px;color:#9fd8ee;min-height:32px}
+.find>summary .age{font-size:12.5px;color:var(--mute);font-family:var(--m)}
+.u-warn{color:var(--amb)}.u-over{color:var(--red);background:rgba(255,77,94,.1)}
+.fdates{margin-top:6px}
+.vrow{border-top:1px solid var(--line);margin-top:8px;padding-top:4px}
+.vrow>span{font-family:var(--h);font-weight:600;font-size:13.5px;color:var(--mute);margin-right:4px}
+.doclink{margin:-4px 0 8px}.doclink a{font-family:var(--h);font-weight:700;font-size:14px;letter-spacing:.03em}
+.due{color:var(--ink)}.due #dueTxt b{color:var(--amb)}
+.alist{list-style:none;padding:0;margin:6px 0 0;font-size:14px}
+.alist li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.alist li .x{min-height:30px}.alist time{font-family:var(--m);font-size:13px;color:var(--mute)}
+.bya-t,.evt table,.rl{border-collapse:collapse;width:100%;font-size:13.5px;margin:4px 0}
+.bya-t th,.bya-t td,.evt th,.evt td,.rl th,.rl td{border:1px solid rgba(56,214,255,.16);padding:4px 8px;text-align:left;vertical-align:top}
+.bya-t th,.evt th,.rl th{font-family:var(--h);font-weight:700;letter-spacing:.03em;color:#9fd8ee;background:rgba(56,214,255,.06)}
+.evt td:first-child,.rl td:first-child{font-family:var(--m);white-space:nowrap;color:var(--sig)}
+.evt{overflow-x:auto}
+.box>summary{margin:-2px 0}
+.rowcard{border:1px solid rgba(56,214,255,.16);border-radius:2px;padding:6px 9px 8px;margin-bottom:8px;background:rgba(56,214,255,.03)}
+.rowcard b{font-family:var(--h);font-size:15px}
+.rowcard .paper{max-height:none;padding:6px 8px;margin-top:6px;overflow-x:auto}
+.rowcard .paper table{font-size:12px}
+.tr{display:grid;grid-template-columns:minmax(0,1.3fr) auto auto 130px;gap:2px 10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tr b{font-family:var(--m);font-size:15px;color:var(--acc)}.tr .dl{font-family:var(--m);font-size:12.5px;color:var(--mute)}
+.tr svg{width:130px;height:28px;display:block}
+@media(max-width:480px){.tr{grid-template-columns:minmax(0,1fr) auto auto}.tr svg{grid-column:1/-1;width:100%}}
+.met input[readonly]{border-style:dashed;color:var(--sig)}
 </style>
 
 <section class="panel g-day" id="p-hub" role="tabpanel" aria-labelledby="tab-hub">
   <h2><span class="scope">Daily</span>Falcon Complete Hub</h2>
   <p class="lead">If your org uses Falcon Complete, CrowdStrike's 24/7 team triages detections. Your first job each day is anything they need from you.</p>
+  <p class="doclink" data-doclink="hub" hidden></p>
   <div class="today" data-today="hub"></div>
   <div id="s-hub" class="cols"></div>
   <label class="f" style="margin-top:8px">Today's notes<textarea id="dn-hub" data-dn="hub" placeholder="Escalations, prioritized actions, who you sent them to"></textarea></label>
   <div class="call"><strong>A quiet day counts</strong>No escalations is a good day. Still mark it Normal so your report shows you checked.</div>
-  <details class="mine"><summary>My reference notes</summary><textarea id="n-hub" data-n="hub" placeholder="Menu paths and team rules. Saved in this browser only and never added to reports."></textarea></details>
+  <details class="mine"><summary>My reference notes</summary><textarea id="n-hub" data-n="hub" placeholder="Menu paths and team rules. Saved in this browser only and never added to reports."></textarea><label class="f" style="margin-top:6px">Link to your procedure page<input type="url" id="lk-hub" data-lk="hub" placeholder="https://your-wiki/page" spellcheck="false" autocapitalize="off"></label></details>
 </section>
 
 <section class="panel g-day" id="p-messages" role="tabpanel" aria-labelledby="tab-messages" hidden>
   <h2><span class="scope">Daily</span>Message Center</h2>
   <p class="lead">Threads where the managed team is waiting on a reply from your side.</p>
+  <p class="doclink" data-doclink="messages" hidden></p>
   <div class="today" data-today="messages"></div>
   <div id="s-messages" class="cols"></div>
   <label class="f" style="margin-top:8px">Today's notes<textarea id="dn-messages" data-dn="messages" placeholder="Thread topics and where each one stands"></textarea></label>
-  <details class="mine"><summary>My reference notes</summary><textarea id="n-messages" data-n="messages" placeholder="Saved in this browser only."></textarea></details>
+  <details class="mine"><summary>My reference notes</summary><textarea id="n-messages" data-n="messages" placeholder="Saved in this browser only."></textarea><label class="f" style="margin-top:6px">Link to your procedure page<input type="url" id="lk-messages" data-lk="messages" placeholder="https://your-wiki/page" spellcheck="false" autocapitalize="off"></label></details>
 </section>
 
 <section class="panel g-day" id="p-coverage" role="tabpanel" aria-labelledby="tab-coverage" hidden>
   <h2><span class="scope">Daily</span>Coverage</h2>
   <p class="lead">Every machine should have a working sensor. A machine without one is invisible to your EDR.</p>
+  <p class="doclink" data-doclink="coverage" hidden></p>
   <div class="today" data-today="coverage"></div>
   <div id="s-coverage" class="cols"></div>
   <h3>Today's numbers</h3>
   <div class="met" id="m-coverage"></div>
+  <p class="small" id="offNote" style="margin:-2px 0 8px">Offline 7+ days fills in by itself once both host numbers are in. </p>
+  <div class="call"><strong>Before you act</strong>Removing a host, installing a sensor or changing a policy needs approval first. Log it under Actions taken on the Report tab. <button class="btn ghost sm" data-act="goActs">Log an action</button></div>
   <label class="f">Today's notes<textarea id="dn-coverage" data-dn="coverage" placeholder="Which machines, who owns them, what you asked for"></textarea></label>
-  <details class="mine"><summary>My reference notes</summary><textarea id="n-coverage" data-n="coverage" placeholder="Saved in this browser only."></textarea></details>
+  <details class="mine"><summary>My reference notes</summary><textarea id="n-coverage" data-n="coverage" placeholder="Saved in this browser only."></textarea><label class="f" style="margin-top:6px">Link to your procedure page<input type="url" id="lk-coverage" data-lk="coverage" placeholder="https://your-wiki/page" spellcheck="false" autocapitalize="off"></label></details>
 </section>
 
 <section class="panel g-day" id="p-exposure" role="tabpanel" aria-labelledby="tab-exposure" hidden>
   <h2><span class="scope">Daily</span>Exposure</h2>
   <p class="lead">Read your vulnerability dashboard in the same order every day, then decide what to do about each finding.</p>
+  <p class="doclink" data-doclink="exposure" hidden></p>
   <div class="today" data-today="exposure"></div>
   <div id="s-exposure" class="groups"></div>
   <h3>Decide urgency</h3>
   <ul class="urg">
-    <li><b>Exploited, we run it, internet facing</b><span><span class="u u-urgent">Urgent</span> Tell your lead today. Fix ahead of the patch cycle and re-check daily.</span></li>
-    <li><b>Exploited, we run it, internal only</b><span><span class="u u-high">High</span> Tell your lead. Fix by the KEV due date or next patch cycle, whichever is first.</span></li>
+    <li><b>Exploited, we run it, internet facing</b><span><span class="u u-urgent">Act now</span> Tell your lead today. Fix ahead of the patch cycle and re-check daily.</span></li>
+    <li><b>Exploited, we run it, internal only</b><span><span class="u u-high">By due date</span> Tell your lead. Fix by the KEV due date or the next patch cycle, whichever comes first.</span></li>
     <li><b>End of life, no patch coming</b><span><span class="u u-plan">Plan</span> Track it on Cleanup. Limit who can reach it until it's replaced.</span></li>
     <li><b>Critical or high, not exploited</b><span><span class="u u-normal">Next cycle</span> Fix in the normal patch cycle. Bring it to the weekly call.</span></li>
     <li><b>We don't run it</b><span><span class="u u-none">No action</span> Note it so nobody checks it again.</span></li>
   </ul>
-  <p class="small">Adjust these to your team's policy.</p>
+  <p class="small">Adjust these to your team's policy. A finding with a KEV due date shows how many days are left.</p>
+
   <h3>Today's numbers</h3>
   <div class="met" id="m-exposure"></div>
   <h3>Findings</h3>
@@ -224,7 +258,20 @@ textarea{min-height:56px;resize:vertical}
   <div id="finds"></div>
   <button class="btn ghost" data-act="addFind">Add a finding</button>
   <label class="f" style="margin-top:10px">Today's notes<textarea id="dn-exposure" data-dn="exposure" placeholder="Anything else from the dashboard or sources"></textarea></label>
-  <details class="mine"><summary>My reference notes</summary><textarea id="n-exposure" data-n="exposure" placeholder="Saved in this browser only."></textarea></details>
+  <details class="mine"><summary>My reference notes</summary><textarea id="n-exposure" data-n="exposure" placeholder="Saved in this browser only."></textarea><label class="f" style="margin-top:6px">Link to your procedure page<input type="url" id="lk-exposure" data-lk="exposure" placeholder="https://your-wiki/page" spellcheck="false" autocapitalize="off"></label></details>
+</section>
+
+<section class="panel g-day" id="p-siem" role="tabpanel" aria-labelledby="tab-siem" hidden>
+  <h2><span class="scope">Daily</span>SIEM and AD check</h2>
+  <p class="lead">If your team runs a SIEM such as Wazuh on its domain controllers, nobody watches it around the clock unless you do. Email covers the top tiers. Everything else only shows on the dashboard.</p>
+  <p class="doclink" data-doclink="siem" hidden></p>
+  <div class="today" data-today="siem"></div>
+  <div id="s-siem" class="groups"></div>
+  <div class="call danger"><strong>Before you act</strong>Treat the SIEM as read-only unless your lead says otherwise. Never make an AD change just to test an alert.</div>
+  <h3>Today's numbers</h3>
+  <div class="met" id="m-siem"></div>
+  <label class="f" style="margin-top:8px">Today's notes<textarea id="dn-siem" data-dn="siem" placeholder="Alerts you reviewed and what explained them"></textarea></label>
+  <details class="mine"><summary>My reference notes</summary><textarea id="n-siem" data-n="siem" placeholder="Saved in this browser only."></textarea><label class="f" style="margin-top:6px">Link to your procedure page<input type="url" id="lk-siem" data-lk="siem" placeholder="https://your-wiki/page" spellcheck="false" autocapitalize="off"></label></details>
 </section>
 
 <style>
@@ -257,6 +304,29 @@ textarea{min-height:56px;resize:vertical}
         <label class="f wide">Follow ups for tomorrow<textarea id="r-follow" data-day="follow" placeholder="Re-check offline sensors, waiting on server team reply"></textarea></label>
         <label class="f wide">Other notes<textarea id="r-other" data-day="other" placeholder="Anything else worth keeping"></textarea></label>
       </div>
+      <h3 id="actsH">Actions taken</h3>
+      <p class="small" style="margin:-2px 0 6px">Anything you did to a machine, why, and who approved it. Goes into the report and your log row.</p>
+      <details class="box bya"><summary>Before you act: who approves what</summary>
+        <table class="bya-t"><thead><tr><th>Action</th><th>Approval</th></tr></thead><tbody>
+          <tr><td>View hosts, run read-only commands</td><td>None, but log the reason</td></tr>
+          <tr><td>Remove a retired host</td><td>Confirm it's retired in AD and your inventory first</td></tr>
+          <tr><td>Contain a host, kill a process, delete a file</td><td>Your lead or the managed team</td></tr>
+          <tr><td>Change policies, exclusions or users</td><td>Your lead</td></tr>
+          <tr><td>Change SIEM rules or config</td><td>Your lead. Never make an AD change just to test.</td></tr>
+
+        </tbody></table></details>
+      <div class="grid">
+        <label class="f">Machine<input id="a-host" placeholder="WS-0142" spellcheck="false" autocapitalize="off"></label>
+        <label class="f">Action<select id="a-type"></select></label>
+        <label class="f">Approved by<input id="a-by" placeholder="Your lead"></label>
+        <label class="f wide">Why<input id="a-why" placeholder="Confirming installed Chrome version after patch"></label>
+      </div>
+      <div class="row" id="a-conf" hidden><label class="chk"><input type="checkbox" id="a-ad">Confirmed retired in AD</label><label class="chk"><input type="checkbox" id="a-inv">Confirmed retired in your inventory</label></div>
+      <div class="row"><button class="btn ghost" data-act="addAct">Log action</button><span class="small" id="a-hint"></span></div>
+      <ul id="acts" class="alist"></ul>
+      <h3>Log row</h3>
+      <p class="small" style="margin:-2px 0 6px">One line for a daily results table on your wiki. Copy as table pastes into a page editor. Copy Markdown row adds a line to a Markdown table.</p>
+      <div id="rows"></div>
       <h3>Export</h3>
       <div class="row" style="margin-top:0">
         <button class="btn" data-act="expPDF">PDF</button>
@@ -274,6 +344,13 @@ textarea{min-height:56px;resize:vertical}
       <p class="small" style="margin-top:4px">Start a new day saves today to history, clears the daily checks and notes, and keeps open findings.</p>
       <h3>History</h3>
       <ul id="hist"></ul>
+      <h3>Trends</h3>
+      <p class="small" style="margin:-2px 0 6px">Your daily numbers from saved days. The trend tells you more than any single day.</p>
+      <div id="trends"></div>
+      <h3>Back up your data</h3>
+      <p class="small" style="margin:-2px 0 6px">Your history lives only in this browser. Download a backup now and then, and restore it here or on another computer.</p>
+      <div class="row" style="margin-top:0"><button class="btn ghost" data-act="backup">Download backup</button><button class="btn ghost" data-act="restore">Restore from backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
+      <div class="call warn" id="restoreAsk" hidden></div>
     </div>
     <div class="side">
       <h3>Preview</h3>
@@ -317,11 +394,12 @@ textarea{min-height:56px;resize:vertical}
 <section class="panel g-week" id="p-cleanup" role="tabpanel" aria-labelledby="tab-cleanup" hidden>
   <h2><span class="scope">Weekly</span>Weekly cleanup</h2>
   <p class="wk"></p>
-  <p class="lead">Risks that patching alone won't fix: end of life systems, unauthorized software and outdated runtimes. Do it before your weekly vulnerability call.</p>
+  <p class="lead">Risks that patching alone won't fix: end of life systems, unauthorized software and outdated runtimes, plus weekly SIEM reviews. Do it before your weekly vulnerability call.</p>
+  <p class="doclink" data-doclink="cleanup" hidden></p>
   <div class="band2 warn"><span>Windows Server 2016 support ends</span><span class="big" id="eol16"></span><span class="small" style="color:inherit;opacity:.85">After that, security fixes require paid Extended Security Updates.</span></div>
   <div id="s-cleanup" class="cols"></div>
   <div class="call"><strong>Track it</strong>Add each end of life system or runtime as a finding on Exposure with "End of life" checked, so it shows up in your reports until it's gone.</div>
-  <details class="mine"><summary>My reference notes</summary><textarea id="n-cleanup" data-n="cleanup" placeholder="Saved in this browser only."></textarea></details>
+  <details class="mine"><summary>My reference notes</summary><textarea id="n-cleanup" data-n="cleanup" placeholder="Saved in this browser only."></textarea><label class="f" style="margin-top:6px">Link to your procedure page<input type="url" id="lk-cleanup" data-lk="cleanup" placeholder="https://your-wiki/page" spellcheck="false" autocapitalize="off"></label></details>
 </section>
 
 <style>
@@ -443,7 +521,7 @@ dl.gl dt{font-family:var(--h);font-weight:700;font-size:15px}dl.gl dd{margin:0;c
 </style>
 <section class="panel g-ref" id="p-ref" role="tabpanel" aria-labelledby="tab-ref" hidden>
   <h2>Reference</h2>
-  <p class="lead">Alert severities, the MITRE ATT&amp;CK techniques you'll see most, free tools, and a glossary.</p>
+  <p class="lead">Alert severities, the MITRE ATT&amp;CK techniques you'll see most, free tools, Windows event IDs and SIDs, and a glossary.</p>
   <h3>Alert severity</h3>
   <ul class="sev">
     <li><i style="--c:#ff4d5e"></i><b>Critical</b><span>Likely an active attack or very high confidence.</span></li>
@@ -457,6 +535,16 @@ dl.gl dt{font-family:var(--h);font-weight:700;font-size:15px}dl.gl dd{margin:0;c
   <div class="mitre" id="mitre"></div>
   <h3>Free tools</h3>
   <ul class="tools" id="toolsList"></ul>
+  <h3>Windows event IDs</h3>
+  <p class="small" style="margin:-2px 0 6px">The ones behind most Active Directory and sign-in alerts. Security log unless noted.</p>
+  <div class="evt" id="evts"></div>
+  <h3>Failed sign-in codes (4625)</h3>
+  <div class="evt" id="codes"></div>
+  <h3>Logon types</h3>
+  <div class="evt" id="ltypes"></div>
+  <h3>Well-known groups and SIDs</h3>
+  <p class="small" style="margin:-2px 0 6px">Built-in groups have the same SID everywhere. Domain groups end with the same number (RID) after your domain's SID.</p>
+  <div class="evt" id="sids"></div>
   <h3>Glossary</h3>
   <dl class="gl" id="gloss"></dl>
 </section>
@@ -479,7 +567,8 @@ dl.gl dt{font-family:var(--h);font-weight:700;font-size:15px}dl.gl dd{margin:0;c
 <footer class="foot">
   <div class="wrap">
     <p>Everything you type is saved only in this browser and is never sent anywhere. This page loads nothing from other websites. On a shared computer, clear it when you're done. <button class="btn ghost sm" data-act="clearAll">Clear all saved data</button></p>
-    <p>Built by <a href="https://emilagui01.github.io/">Emil Aguirre</a>. Inspired by <a href="https://github.com/mperlingeiro/soc-workflow">mperlingeiro/soc-workflow</a>. Code written with help from Claude (AI). Not affiliated with CrowdStrike, Lansweeper or PDQ. This is a learning aid, so always follow your own team's procedures.</p>
+    <p>Built by <a href="https://emilagui01.github.io/">Emil Aguirre</a>. Inspired by <a href="https://github.com/mperlingeiro/soc-workflow">mperlingeiro/soc-workflow</a>. Code written with help from Claude (AI). Not affiliated with CrowdStrike, Lansweeper, PDQ or Wazuh. This is a learning aid, so always follow your own team's procedures.</p>
+
   </div>
 </footer>
 <div id="toast" role="status"></div>
@@ -487,6 +576,7 @@ dl.gl dt{font-family:var(--h);font-weight:700;font-size:15px}dl.gl dd{margin:0;c
 
 <script>
 {
+const ME=false;
 const KEY='soc-shift-checklist-v1';
 const pad=n=>String(n).padStart(2,'0');
 const utc=(d=new Date())=>`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} UTC`;
@@ -500,22 +590,29 @@ const niceDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return s||'';const[y,m,
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
-const freshDay=()=>({start:'',date:'',status:{},dn:{},m:{},emails:'',follow:'',other:''});
-const fresh=()=>({v:2,tips:true,view:'hub',week:'',checks:{day:{},alert:{},week:{}},notes:{},day:freshDay(),cur:{log:[]},done:[],finds:[],history:[],by:'',lag:7});
+const freshDay=()=>({start:'',date:'',status:{},dn:{},m:{},acts:[],emails:'',follow:'',other:''});
+const fresh=()=>({v:3,tips:true,view:'hub',week:'',checks:{day:{},alert:{},week:{}},notes:{},links:{},evid:{fields:{}},day:freshDay(),cur:{log:[]},done:[],finds:[],history:[],by:'',lag:7});
 let S=fresh();
 
-const VIEWS=['hub','messages','coverage','exposure','report','vuln','cleanup','read','triage','respond','document','ref'];
+const VIEWS=['hub','messages','coverage','exposure','siem','report','vuln','cleanup','read','triage','respond','document','ref'];
 const ALERT=['read','triage','respond','document'];
-const DAILY=['hub','messages','coverage','exposure'];
-const TABS=[['hub','Hub','day'],['messages','Messages','day'],['coverage','Coverage','day'],['exposure','Exposure','day'],['report','Report','day'],['vuln','Vulns','week'],['cleanup','Cleanup','week'],['alert','Alert','alert'],['ref','Reference','ref']];
+const DAILY=['hub','messages','coverage','exposure','siem'];
+const SIEMN=ME?'Wazuh':'SIEM';
+const TABS=[['hub','Hub','day'],['messages','Messages','day'],['coverage','Coverage','day'],['exposure','Exposure','day'],['siem',SIEMN,'day'],['report','Report','day'],['vuln','Vulns','week'],['cleanup','Cleanup','week'],['alert','Alert','alert'],['ref','Reference','ref']];
 const GLAB={day:'Daily',week:'Weekly'};
-const VNAME={hub:'Hub',messages:'Messages',coverage:'Coverage',exposure:'Exposure',report:'Report',vuln:'Vulns',cleanup:'Cleanup',read:'Read',triage:'Triage',respond:'Respond',document:'Document',ref:'Reference'};
+const VNAME={hub:'Hub',messages:'Messages',coverage:'Coverage',exposure:'Exposure',siem:SIEMN,report:'Report',vuln:'Vulns',cleanup:'Cleanup',read:'Read',triage:'Triage',respond:'Respond',document:'Document',ref:'Reference'};
 const tabOf=v=>ALERT.includes(v)?'alert':v;
-const SEC={hub:'Falcon Complete Hub',messages:'Message Center',coverage:'Coverage',exposure:'Exposure'};
+const SEC={hub:'Falcon Complete Hub',messages:'Message Center',coverage:'Coverage',exposure:'Exposure',siem:ME?'Wazuh AD check':'SIEM and AD check'};
 const STL={ok:'Normal',act:'Needs action',na:'Skipped'};
-const MET=[['unsensored','Unsensored machines','coverage'],['offline','Offline 7+ days','coverage'],['rfm','In RFM','coverage'],['toprisk','Top-risk count','exposure'],['paths','Critical attack paths','exposure']];
+const MET=[
+ ['unsensored','Unmanaged (no sensor)','coverage'],['notrev','Not reviewed yet','coverage'],['total','Total hosts','coverage'],['seen7','Checked in, last 7 days','coverage'],['offline','Offline 7+ days','coverage'],['rfm','Reduced protection (RFM)','coverage'],
+ ['toprisk','Top-risk count (red center)','exposure'],['kevm','Machines with a KEV','exposure'],['paths','Critical attack paths','exposure'],
+ ['siemCrit','Critical tier emails','siem'],['siemPrompt','Prompt tier emails','siem'],['siemDash','Dashboard alerts reviewed','siem'],['agents','DC agents active','siem'],['fdel','File deletion events','siem']
+];
+const OLDL={'Unsensored machines':'unsensored','Offline 7+ days':'offline','In RFM':'rfm','Top-risk count':'toprisk','Critical attack paths':'paths'};
 
 const PH={
+
 hub:{scope:'day',groups:[{steps:[
  {id:'a',t:`Sign in to the right console`,d:`Sign in to Falcon. If you can see more than one tenant (CID), confirm you're in the right one.`},
  {id:'b',t:`Open the Falcon Complete Hub`,d:`Falcon Complete > Hub. Normal: no new escalations or prioritized actions.`,why:`Falcon Complete triages and remediates detections around the clock. Your job is to act on what they hand back, so nothing sits waiting on your side.`},
@@ -526,49 +623,72 @@ hub:{scope:'day',groups:[{steps:[
 messages:{scope:'day',groups:[{steps:[
  {id:'a',t:`Open the Message Center`,d:`Falcon Complete > Message Center. Normal: no threads waiting on your reply.`},
  {id:'b',t:`Answer, or get the answer`,d:`If you don't know, get it from the right team and loop in your lead. Reply the same day.`,why:`A thread waiting on you can mean their team is paused on a real incident until you answer.`},
- {id:'c',t:`Note open threads`,d:`Write each thread's topic and where it stands in today's notes.`}
+ {id:'c',t:`Check before touching a machine`,d:`If the managed team is working on a machine, read its thread before you act on it.`},
+ {id:'d',t:`Note open threads`,d:`Write each thread's topic and where it stands in today's notes.`}
 ]}]},
 coverage:{scope:'day',groups:[{steps:[
- {id:'a',t:`Check unmanaged assets`,d:`Devices seen on the network with no sensor (Exposure Management asset overview or your coverage tile). Normal: none new since yesterday.`,why:`An unsensored machine is invisible to your EDR, and attackers look for blind spots.`},
- {id:'b',t:`Check sensors not seen recently`,d:`Host management, Last seen older than 7 days. Retired, renamed, reimaged, or a broken sensor?`},
- {id:'c',t:`Check Reduced Functionality Mode`,d:`Hosts in RFM have a sensor that isn't fully protecting them, often until it's updated to match the OS.`},
+ {id:'a',t:`Check unmanaged assets`,d:`Devices seen on the network with no sensor (your unmanaged assets tile). Enter the count and the not reviewed count below, then work the backlog a batch at a time, Windows machines first.`,why:`An unsensored machine is invisible to your EDR, and attackers look for blind spots.`},
+ {id:'b',t:`Work out machines offline 7+ days`,d:`Enter total hosts and hosts that checked in during the last 7 days. The checklist does the subtraction.`,why:`A "last seen" filter counts machines that did check in, so the offline number is the total minus that.`},
+ {id:'c',t:`Check Reduced Functionality Mode`,d:`Count hosts in RFM plus hosts where RFM is Unknown. The sensor is installed but not fully protecting them, often until it's updated to match the OS. Normal: 0.`},
  {id:'d',t:`Check endpoint security issues`,d:`If hosts with critical or high issues go up, open the list and send each host to its owner.`},
- {id:'e',t:`Cross-check another inventory (weekly)`,d:`Compare with Lansweeper, PDQ Inventory or AD. A machine they see that Falcon doesn't is missing a sensor.`},
- {id:'f',t:`Not normal? Find the owner`,d:`Look the machine up in your inventory, then ask the owning team to install or fix the sensor, or confirm it was retired.`}
+ {id:'e',t:`Sensor offline? Find out why`,d:`Sort Last seen oldest first. Check your inventory and AD: retired, renamed or reimaged? Remove a host only after both confirm it's retired, and log it.`},
+ {id:'f',t:`Cross-check another inventory (weekly)`,d:`Consoles can hide machines that haven't checked in for a while. Compare with Lansweeper, PDQ Inventory or AD. A machine they see that Falcon doesn't is missing a sensor.`}
 ]}]},
 exposure:{scope:'day',groups:[
  {h:`Read the dashboard`,steps:[
   {id:'a',t:`Exploitable, critical and internet exposed`,d:`Start where all three overlap: network exploitable, critical rating, internet exposed. That's the top of the list.`},
-  {id:'b',t:`Critical assets with critical ratings`,d:`The top right corner of the risk matrix (asset criticality by exploit rating).`},
-  {id:'c',t:`Attack paths to critical assets`,d:`Internet exposed assets with a short path to a critical asset come first.`,why:`An attack path shows how an attacker could chain weaknesses from an easy entry point to something valuable. Short paths from the internet are the most dangerous.`},
-  {id:'d',t:`Recommended remediations`,d:`The single update that fixes the most. That's usually what you send the owning team.`},
-  {id:'e',t:`Non-CVE items go to Cleanup`,d:`End of life software and runtimes show up here. Track them on the Cleanup tab.`}]},
+  {id:'b',t:`Top KEV CVEs`,d:`Vulnerabilities on CISA's exploited list and how many machines each is on. CVEs with the same machine count usually share one fix.`},
+  {id:'c',t:`Risk matrix, top right corner`,d:`Critical assets with critical exploit ratings. Then check for servers that were never given a criticality.`},
+  {id:'d',t:`Attack paths to critical assets`,d:`Internet exposed assets with a short path to a critical asset come first.`,why:`An attack path shows how an attacker could chain weaknesses from an easy entry point to something valuable. Short paths from the internet are the most dangerous.`},
+  {id:'e',t:`Recommended remediations`,d:`The single update that fixes the most. That's usually what you send the owning team.`},
+  {id:'f',t:`Non-CVE items go to Cleanup`,d:`Mostly end of life software. If one mentions a vendor advisory, open it first, because it may need action sooner.`}]},
  {h:`Check outside sources`,steps:[
-  {id:'f',t:`New CISA KEV entries`,d:`Note the ransomware flag and due date for anything you might run.`,link:[`CISA KEV`,`https://www.cisa.gov/known-exploited-vulnerabilities-catalog`]},
-  {id:'g',t:`Advisories and emergency fixes`,d:`CISA alerts for products you run, plus out-of-band Microsoft fixes.`,links:[[`CISA advisories`,`https://www.cisa.gov/news-events/cybersecurity-advisories`],[`Security Update Guide`,`https://msrc.microsoft.com/update-guide`]]}]},
+  {id:'g',t:`New CISA KEV entries`,d:`Note the ransomware flag and due date for anything you might run.`,link:[`CISA KEV`,`https://www.cisa.gov/known-exploited-vulnerabilities-catalog`]},
+  {id:'h',t:`Advisories and emergency fixes`,d:`CISA alerts for products you run, plus Microsoft fixes marked exploited, publicly disclosed or out of band.`,links:[[`CISA advisories`,`https://www.cisa.gov/news-events/cybersecurity-advisories`],[`Security Update Guide`,`https://msrc.microsoft.com/update-guide`]]},
+  {id:'i',t:`Vendor advisories`,d:`The vendors you depend on most. Add your own in My reference notes.`,links:[[`Windows release health`,`https://learn.microsoft.com/en-us/windows/release-health/`],[`Oracle`,`https://www.oracle.com/security-alerts/`],[`Chrome`,`https://chromereleases.googleblog.com/`],[`Adobe`,`https://helpx.adobe.com/security.html`]]}]},
  {h:`For each finding`,steps:[
-  {id:'h',t:`Do we run it?`,d:`Search the CVE in Exposure Management. For machines without a sensor, check Lansweeper or PDQ Inventory. Note the count and any servers or internet facing machines.`},
-  {id:'i',t:`Decide urgency`,d:`Use the table below. Each finding gets a suggested urgency.`},
-  {id:'j',t:`Route the fix`,d:`Email the team that owns the machines: CVE, product, count, the fix, and when you'll re-check.`},
-  {id:'k',t:`Verify after the patch window`,d:`Re-check the count after patching. Zero? Mark it fixed. Not zero? Send the machines still affected.`}]}
+  {id:'j',t:`Do we run it?`,d:`Search the CVE in your EDR's vulnerability list. For machines without a sensor, check Lansweeper or PDQ Inventory. A result looks wrong? Confirm the installed version with a read-only command and log the reason. Note the count and any servers or internet facing machines.`},
+  {id:'k',t:`Decide urgency`,d:`Use the table below. Each finding gets a suggested urgency.`},
+  {id:'l',t:`Get it fixed`,d:`Send the owning team the CVE, affected machines, fix version and vendor link (Copy fix email on the finding). Patch through your normal process. Agree on a date and set it as the finding's re-check date.`},
+  {id:'m',t:`Verify after the patch window`,d:`Your inventory should show the new version and the scanner should show it closed, which can take time. Still open? Check for a pending reboot or an old copy.`}]}
+]},
+siem:{scope:'day',groups:[
+ {h:`Alert emails`,steps:[
+  {id:'a',t:`Check the alert mailbox`,d:`Your SIEM's top tiers usually email the team. Normal: nothing new since yesterday.`},
+  {id:'b',t:`Privileged group change or admin lockout?`,d:`Find who made the change and whether it was planned or ticketed. Nobody can explain it? Tell your lead right away.`,why:`Membership in groups like Domain Admins gives control of the whole domain. Adding an account to one is one of the first things an attacker does with stolen credentials.`},
+  {id:'c',t:`Service account locked out? Find the source`,d:`Use the source machine in the alert. The usual cause is an old password saved in a service, scheduled task or mapped drive.`},
+  {id:'d',t:`Key credential attribute changed?`,d:`A change to msDS-KeyCredentialLink can be normal with Windows Hello for Business. Otherwise it matches the shadow credentials attack, so ask your lead.`,why:`Writing a key to that attribute lets someone sign in as the account with a certificate, without ever knowing the password.`}]},
+ {h:`Dashboard only`,steps:[
+  {id:'e',t:`Review the alerts that don't email`,d:`Repeated bad passwords, repeated lockouts, failed password resets and NTLMv1 sign-ins. Each one should have an explanation.`},
+  {id:'f',t:`NTLMv1? Add the source to a legacy list`,d:`NTLMv1 is old and easy to crack. List each source machine so it can be updated or retired.`},
+  {id:'g',t:`Check file deletion counts`,d:`A sudden spike can mean ransomware or a big mistake.`}]},
+ {h:`Is it still working?`,steps:[
+  {id:'h',t:`Agents on domain controllers are active`,d:`Every domain controller should report in. A disconnected agent is a blind spot.`},
+  {id:'i',t:`Routine events are still arriving`,d:`Low-level events like failed passwords show up every day. Zero means events stopped, and a quiet mailbox could mean the alerts broke too.`}]}
 ]},
 vuln:{scope:'week',groups:[{steps:[
  {id:'a',t:`Check Microsoft's Security Update Guide`,d:`On Patch Tuesday weeks, start with Exploited: Yes (zero days), then Critical remote code execution.`,link:[`Security Update Guide`,`https://msrc.microsoft.com/update-guide`]},
  {id:'b',t:`Check the CISA KEV catalog`,d:`Attackers are exploiting these right now. Anything matching your software goes to the top.`,link:[`CISA KEV`,`https://www.cisa.gov/known-exploited-vulnerabilities-catalog`]},
  {id:'c',t:`Check your key vendors`,d:`Java (Oracle patches every Jan, Apr, Jul and Oct), PHP, browsers and Adobe. Look up details on NVD.`,links:[[`Oracle`,`https://www.oracle.com/security-alerts/`],[`PHP`,`https://www.php.net/ChangeLog-8.php`],[`Chrome`,`https://chromereleases.googleblog.com/`],[`Adobe`,`https://helpx.adobe.com/security.html`],[`NVD`,`https://nvd.nist.gov/vuln/search`]]},
  {id:'d',t:`See what admins are reporting`,d:`Early warnings and updates that break things.`,links:[[`r/sysadmin`,`https://www.reddit.com/r/sysadmin/`],[`r/cybersecurity`,`https://www.reddit.com/r/cybersecurity/`],[`r/crowdstrike`,`https://www.reddit.com/r/crowdstrike/`]]},
- {id:'e',t:`Find affected machines`,d:`Exposure Management for machines with a sensor. Lansweeper or PDQ Inventory for the rest.`},
+ {id:'e',t:`Find affected machines`,d:`Your EDR for machines with a sensor. Lansweeper or PDQ Inventory for the rest.`},
  {id:'f',t:`Prioritize`,d:`KEV first, then critical and internet facing, then the rest. EPSS estimates the odds of exploitation within 30 days.`,link:[`EPSS`,`https://www.first.org/epss/`]},
- {id:'g',t:`Prep the weekly call`,d:`Add anything new as a finding so it shows up in the summary email below.`},
- {id:'h',t:`Send your summary`,d:`Short, with links and a clear recommendation for each item.`}
+ {id:'g',t:`Check overdue follow-ups`,d:`Findings past their re-check or KEV due date show in the bar at the top. Chase them before the call.`},
+ {id:'h',t:`Prep the weekly call and send your summary`,d:`Add anything new as a finding so it shows in the summary below. Findings that share a fix are grouped together.`}
 ]}]},
-cleanup:{scope:'week',groups:[{steps:[
+cleanup:{scope:'week',groups:[
+ {h:`End of life and software`,steps:[
  {id:'a',t:`End of life servers`,d:`Check your inventory's server report for Server 2008, 2012 and 2016. List each one with its owner and its upgrade or retirement plan.`,why:`End of life systems never get security fixes again, so every new vulnerability on them stays open for good.`},
  {id:'b',t:`Unauthorized software`,d:`Review new entries since last week. Approved? Get it on the list. Not approved? Ask for removal.`},
  {id:'c',t:`Outdated runtimes and apps`,d:`The dashboard's non-CVE remediations, plus PDQ Inventory's Old collections. Send each upgrade to its owner.`},
- {id:'d',t:`Sensor service stopped?`,d:`Stopped automatic services are mostly noise, except the CrowdStrike sensor service. That one is a coverage problem.`},
- {id:'e',t:`Record what you sent`,d:`Note counts and who you contacted in today's report.`}
-]}]},
+ {id:'d',t:`Missing sensor report`,d:`Run your inventory's missing software report for the EDR sensor to catch machines the EDR has never seen.`},
+ {id:'e',t:`Sensor service stopped?`,d:`Stopped automatic services are mostly noise, except the CrowdStrike sensor service. That one is a coverage problem.`},
+ {id:'f',t:`Record what you sent`,d:`Note counts and who you contacted in today's report.`}]},
+ {h:`SIEM and AD (weekly)`,steps:[
+ {id:'g',t:`Password spray check`,d:`Group failed password events by source. One machine failing against many different users is the spray pattern.`,why:`A spray tries one common password across many accounts, so no single account fails enough times to lock out or trip a per-user rule.`},
+ {id:'h',t:`Top NTLMv1 sources and noisy rules`,d:`Write them up for your lead so legacy devices get fixed and noisy rules get tuned.`}]}
+]},
+
 read:{scope:'alert',groups:[{steps:[
  {id:'a',t:`What device was hit?`,d:`Hostname, OS, workstation or server. Servers matter more and are harder to take offline.`},
  {id:'b',t:`Who was logged in?`,d:`Standard, admin, or service account? Admin and service accounts raise the urgency.`,why:`Service accounts normally do the same thing every day. A service account doing something new, or signing in interactively, is a classic sign of stolen credentials or lateral movement.`},
@@ -685,18 +805,54 @@ const GLOSS=[
  ['KEV','CISA\'s Known Exploited Vulnerabilities catalog: vulnerabilities attackers are using right now, each with a due date.'],
  ['EPSS','A score estimating how likely a vulnerability is to be exploited in the next 30 days.'],
  ['Patch Tuesday','The second Tuesday of each month, when Microsoft releases its regular security updates.'],
+ ['SIEM','Security Information and Event Management. Collects logs from many systems and alerts on patterns. Wazuh is an open source SIEM.'],
+ ['Agent','The small program on each machine that sends its logs to the SIEM.'],
+ ['Rule level','How serious a SIEM rule rates an event. Wazuh uses 0 to 15.'],
+ ['Alert tier','A team\'s own grouping of alerts by what happens next: email now, review on the dashboard, or keep for context. Severity alone may not decide it.'],
+ ['Telemetry','Routine events kept for context and correlation. Not alerts on their own, but their steady flow shows the pipeline is working.'],
+ ['Kerberos','The main sign-in protocol in Active Directory. It uses tickets instead of sending passwords around.'],
+ ['NTLMv1','An old Windows sign-in protocol that is easy to crack. Devices still using it should be updated or retired.'],
+ ['Password spray','Trying one common password against many accounts, so no single account fails enough times to lock out.'],
+ ['Shadow credentials','An attack that writes a key to a user\'s msDS-KeyCredentialLink so the attacker can sign in as them with a certificate.'],
+ ['Service account','An account used by an application or service instead of a person. It should do the same things every day.'],
+ ['SID','Security identifier. The permanent ID behind every account and group, even if the name changes.'],
  ['UTC','Coordinated Universal Time. The official time for security records so timelines line up. Local time can sit beside it in parentheses, and unlike local time it never shifts for daylight saving.']
 ];
+
+const EVENTS=[
+ ['4624','Successful sign-in. Check the logon type.'],['4625','Failed sign-in. The status code says why.'],['4648','Sign-in with explicit credentials, like runas.'],
+ ['4663','Attempt to access an object. Access mask 0x10000 means delete.'],['4688','New process created, if process auditing is on.'],
+ ['4720','User account created.'],['4722','User account enabled.'],['4724','Attempt to reset a password.'],['4725','User account disabled.'],['4726','User account deleted.'],
+ ['4728, 4732, 4756','Member added to a global, local or universal security group.'],['4729, 4733, 4757','Member removed from a global, local or universal security group.'],
+ ['4740','Account locked out.'],['4767','Account unlocked.'],['4768','Kerberos ticket (TGT) requested.'],['4769','Kerberos service ticket requested.'],
+ ['4771','Kerberos pre-authentication failed. The Kerberos version of a bad password.'],['4776','A domain controller checked NTLM credentials.'],
+ ['5136','Directory object changed, like an attribute on a user.'],['1102','Security log cleared. Rarely innocent.'],['7045','New service installed (System log). A common persistence trick.']];
+const CODES=[['0xC000006A','Right user, wrong password'],['0xC0000064','User name does not exist'],['0xC000006D','Bad user name or password (general)'],['0xC0000234','Account is locked out'],['0xC0000072','Account is disabled'],['0xC0000071','Password expired'],['0xC0000193','Account expired'],['0xC000006F','Outside allowed sign-in hours']];
+const LTYPES=[['2','Interactive: at the keyboard'],['3','Network: file shares and most remote checks'],['4','Batch: scheduled tasks'],['5','Service: a service starting'],['7','Unlock: unlocking the screen'],['8','Network cleartext: password sent in the clear'],['10','Remote interactive: RDP'],['11','Cached: saved credentials, no domain controller reachable']];
+const SIDS=[['S-1-5-32-544','Administrators (built-in group)'],['S-1-5-32-548','Account Operators'],['S-1-5-32-549','Server Operators'],['S-1-5-32-550','Print Operators'],['S-1-5-32-551','Backup Operators'],['Domain SID-500','Built-in Administrator account'],['Domain SID-502','krbtgt, the account that signs Kerberos tickets'],['Domain SID-512','Domain Admins'],['Domain SID-518','Schema Admins'],['Domain SID-519','Enterprise Admins'],['Domain SID-526','Key Admins'],['Domain SID-527','Enterprise Key Admins']];
 
 const URANK={urgent:0,high:1,plan:2,normal:3,low:4,none:5};
 const urg=f=>{
  if(f.run==='No')return['none','No action'];
- if(f.eol)return['plan','Plan'];
- if(f.kev&&f.inet)return['urgent','Urgent'];
- if(f.kev)return['high','High'];
- if(f.sev==='Critical'||f.sev==='High')return['normal','Next cycle'];
+ if(f.eol)return['plan',ME?'Discuss':'Plan'];
+ if(f.kev&&f.inet)return['urgent','Act now'];
+ if(f.kev&&!ME)return['high','By due date'];
+ if(f.kev||f.sev==='Critical'||f.sev==='High')return['normal','Next cycle'];
  return['low','Monitor'];
 };
+const fcmp=(a,b)=>URANK[urg(a)[0]]-URANK[urg(b)[0]]||((b.kev?1:0)-(a.kev?1:0))||String(a.due||'9').localeCompare(String(b.due||'9'));
+const NEWF=()=>({id:'',p:'',sev:'High',kev:false,inet:false,eol:false,run:'Unknown',n:'',own:'',st:'Open',act:'',added:today(),upd:today(),due:'',fix:'',link:'',recheck:'',sent:'',vVer:false,vClosed:false,vReboot:false});
+const ACTS=[
+ ['view',ME?'Viewed host or ran read-only RTR':'Viewed host or ran a read-only command','why'],
+ ['remove','Removed retired host','confirm'],
+ ['sensor',ME?'Installed or pushed sensor':'Installed or pushed a sensor','approve'],
+ ['contain','Contained host','approve'],
+ ['kill','Killed process','approve'],
+ ['delete','Deleted file','approve'],
+ ['policy','Changed policy, exclusion or user','approve'],
+ ['other','Other','why']];
+const actLab=k=>ACTS.find(a=>a[0]===k)?.[1]||k;
+const INV=ME?'Lansweeper':'your inventory';
 const isOpen=f=>f.st==='Open'||f.st==='Sent';
 
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
@@ -706,10 +862,11 @@ const load=hot=>{
  else{try{d=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}}
  const f=fresh();
  if(!d||typeof d!=='object')return f;
- const n={...f,tips:d.tips!==false,notes:d.notes||{},cur:{log:[],...(d.cur||{})},done:Array.isArray(d.done)?d.done:[],by:d.by||'',lag:Number.isFinite(+d.lag)?+d.lag:7,history:Array.isArray(d.history)?d.history:[]};
+ const n={...f,tips:d.tips!==false,notes:d.notes||{},links:d.links&&typeof d.links==='object'?d.links:{},evid:{fields:{},...(d.evid&&typeof d.evid==='object'?d.evid:{})},cur:{log:[],...(d.cur||{})},done:Array.isArray(d.done)?d.done:[],by:d.by||f.by,lag:Number.isFinite(+d.lag)?+d.lag:7,history:Array.isArray(d.history)?d.history:[]};
  n.checks={day:{},alert:{},week:{},...(d.checks||{})};delete n.checks.shift;
- n.day={...freshDay(),...(d.day||{})};
+ n.day={...freshDay(),...(d.day||{})};if(!Array.isArray(n.day.acts))n.day.acts=[];
  n.finds=Array.isArray(d.finds)?d.finds:Array.isArray(d.cves)?d.cves.map(c=>({id:c.id||'',p:c.p||'',sev:c.sev||'High',kev:!!c.kev,inet:false,eol:false,run:c.aff||'Unknown',n:'',own:'',st:'Open',act:c.act||'',added:today(),upd:today()})):[];
+ n.finds=n.finds.map(x=>({...NEWF(),...x}));
  n.view=VIEWS.includes(d.view)?d.view:'hub';
  n.week=typeof d.week==='string'?d.week:'';
  return n;
@@ -733,6 +890,7 @@ const download=async(name,data,type)=>{
 const loadScript=src=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('load failed'));document.head.appendChild(sc);});
 let PDFLIB=null;
 const getPDF=async()=>{
+ if(ME)throw new Error('print only');
  if(PDFLIB)return PDFLIB;
  if(!window.jspdf)await loadScript('jspdf.umd.min.js');
  if(!window.jspdf.jsPDF.API.autoTable)await loadScript('jspdf.plugin.autotable.min.js');
@@ -750,9 +908,10 @@ const makePDF=async r=>{
  const meta=[niceDate(r.date),r.by?`Prepared by ${r.by}`:'',r.start?`Started ${hmBoth(r.start)}`:'',`Generated ${both(r.gen)}`].filter(Boolean).join('  |  ');
  doc.splitTextToSize(meta,W).forEach(l=>{doc.text(l,M,y);y+=13;});y+=10;
  head('Daily checks');table(['Check','Status','Steps','Notes'],r.checks.map(c=>[c.name,c.st,`${c.done}/${c.total}`,c.notes]));
- if(r.metrics.length){head('Numbers');table(r.metrics.map(m=>m.l),[r.metrics.map(m=>String(m.v))]);}
+ if(r.metrics.length){head('Numbers');table(['Area','Number','Value'],r.metrics.map(m=>[metSec(m),m.l,fmtN(m.v)]));}
  head('Findings');
- if(r.finds.length)table(['Urgency','CVE or name','Product','Severity','Exploited','We run it','Machines','Owner','Status','Action'],r.finds.map(f=>[f.u,f.id,f.p,f.sev,yn(f.kev),f.run,f.n,f.own,f.st,f.act]));else para('No open findings.');
+ if(r.finds.length)table(['Urgency','CVE or name','Product','Severity','Exploited','We run it','Machines','Owner','Status','Action'],r.finds.map(f=>[f.u,f.id,f.p,f.sev,exCell(f),f.run,f.n,f.own,stCell(f),f.act]));else para('No open findings.');
+ if(actsOf(r).length){head('Actions taken');table(['UTC','Local','Machine','Action','Why','Approved by'],actsOf(r).map(a=>[a.t,a.tl,a.host,a.lab,a.why,a.by]));}
  head('Alerts worked');
  if(r.alerts.length){table(['UTC','Local','Severity','Alert','Host','Verdict'],r.alerts.map(a=>[a.t,a.tl||'',a.sev,a.name,a.host,a.v]));r.alerts.forEach(a=>{if(a.notes){room(30);doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text(a.name,M,y);y+=4;para(a.notes,'courier');}});}else para('None.');
  [['Emails sent',r.emails],['Follow ups for tomorrow',r.follow],['Other notes',r.other]].forEach(([h,v])=>{if(v){head(h);para(v);}});
@@ -781,13 +940,14 @@ const show=(v,scroll)=>{
  S.view=v;if(ALERT.includes(v))S.lastAlert=v;$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+v);updateTabs();
  const i=VIEWS.indexOf(v);$('#prev').disabled=i===0;$('#next').disabled=i===VIEWS.length-1;
  $('#next').textContent=i<VIEWS.length-1?`Next: ${VNAME[VIEWS[i+1]]} →`:'Next →';
- if(v==='report')renderReport();
+ if(v==='report'){renderReport();renderRows();renderTrends();}
  if(scroll){const top=$('main').offsetTop-60;if(window.scrollY>top)window.scrollTo({top});}
  save();
 };
 
 const renderToday=()=>{$$('[data-today]').forEach(el=>{const k=el.dataset.today;el.innerHTML=`<span>Status today</span><div class="opts">${[['ok','Normal'],['act','Needs action'],['na','Skipped']].map(([v,t])=>`<button type="button" class="st-${v}" data-st="${k}:${v}" aria-pressed="${S.day.status[k]===v}">${t}</button>`).join('')}</div>`;});};
-const renderMetrics=()=>{['coverage','exposure'].forEach(sec=>{$('#m-'+sec).innerHTML=MET.filter(m=>m[2]===sec).map(([k,l])=>`<label class="f">${esc(l)}<input type="number" min="0" inputmode="numeric" id="m-${k}" data-m="${k}" value="${esc(S.day.m[k]??'')}"></label>`).join('');});};
+const calcOff=()=>{const a=S.day.m.total,b=S.day.m.seen7;if(a!==undefined&&a!==''&&b!==undefined&&b!==''&&isFinite(+a)&&isFinite(+b)){S.day.m.offline=String(Math.max(0,+a-+b));return true;}return false;};
+const renderMetrics=()=>{const auto=calcOff();['coverage','exposure','siem'].forEach(sec=>{$('#m-'+sec).innerHTML=MET.filter(m=>m[2]===sec).map(([k,l])=>`<label class="f">${esc(l)}<input type="number" min="0" inputmode="numeric" id="m-${k}" data-m="${k}" value="${esc(S.day.m[k]??'')}"${k==='offline'&&auto?' readonly title="All hosts minus checked in"':''}></label>`).join('');});};
 
 const renderStatus=()=>{
  $('#st-start').innerHTML=S.day.start?`${esc(hm(S.day.start))} UTC<span class="loc2"> · ${esc(lt(S.day.start,false,false))}</span>`:'';
@@ -797,11 +957,22 @@ const renderStatus=()=>{
  $('#bar').style.width=pct+'%';$('#st-pct').textContent=pct+'%';
  const stale=S.day.date&&S.day.date!==today();
  $('#stale').hidden=!stale;if(stale)$('#staleTxt').textContent=`This page still has checks from ${niceDate(S.day.date)}.`;
+ const di=dueItems();$('#due').hidden=!di.length;if(di.length)$('#dueTxt').innerHTML=`Due: ${di.join(' · ')}`;
 };
 
 /* findings */
 const opt=(arr,v)=>arr.map(s=>`<option${s===v?' selected':''}>${s}</option>`).join('');
-const findSum=(f)=>{const[u,l]=urg(f);return `<span class="u u-${u}">${l}</span><span class="fid">${esc(f.id||'New finding')}</span><span>${esc(f.p||'')}</span><span class="fst">${esc(f.st)}</span>`;};
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const daysTo=x=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(x||''))return null;const[y,m,d]=x.split('-').map(Number);const n=new Date();return Math.round((new Date(y,m-1,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);};
+const nextLand=()=>{const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),lag=Math.max(0,+S.lag||0);for(let i=-1;i<3;i++){const p=secondTue(n.getFullYear(),n.getMonth()+i);const l=new Date(p);l.setDate(l.getDate()+lag);if(l>=t)return l;}return t;};
+const dueBeforeCycle=f=>{if(!f.kev||!isOpen(f))return false;const d=daysTo(f.due);if(d===null||d<0)return false;const[y,m,dd]=f.due.split('-').map(Number);return new Date(y,m-1,dd)<nextLand();};
+const findSum=(f)=>{const[u,l]=urg(f),b=[],open=isOpen(f),d=daysTo(f.due),r=daysTo(f.recheck);
+ if(open&&f.kev&&d!==null)b.push(d<0?`<span class="u u-over">KEV overdue ${-d}d</span>`:`<span class="u u-warn">KEV due ${d===0?'today':'in '+d+'d'}</span>`);
+ if(ME&&dueBeforeCycle(f))b.push(`<span class="u u-warn">Due before patch cycle</span>`);
+ if(open&&r!==null&&r<=0)b.push(`<span class="u u-over">Re-check ${r===0?'today':'late'}</span>`);
+ const age=open&&f.added?-daysTo(f.added):null;
+ return `<span class="u u-${u}">${l}</span><span class="fid">${esc(f.id||'New finding')}</span><span>${esc(f.p||'')}</span>${b.join('')}${age>0?`<span class="age">${age}d open</span>`:''}<span class="fst">${esc(f.st)}</span>`;};
+const fchk=(i,k,f,t)=>`<label class="chk"><input type="checkbox" id="f${i}-${k}" data-fi="${i}" data-fk="${k}"${f[k]?' checked':''}>${t}</label>`;
 const renderFinds=(openIdx)=>{
  $('#finds').innerHTML=S.finds.length?S.finds.map((f,i)=>`<details class="find" id="find-${i}"${i===openIdx?' open':''}><summary>${findSum(f)}</summary><div class="fbody"><div class="grid">
   <label class="f">CVE or name<input id="f${i}-id" data-fi="${i}" data-fk="id" value="${esc(f.id)}" placeholder="CVE-2026-12345" spellcheck="false"></label>
@@ -811,12 +982,42 @@ const renderFinds=(openIdx)=>{
   <label class="f">Machines<input id="f${i}-n" data-fi="${i}" data-fk="n" value="${esc(f.n)}" placeholder="12 (2 servers)"></label>
   <label class="f">Owner<input id="f${i}-own" data-fi="${i}" data-fk="own" value="${esc(f.own)}" placeholder="Server team"></label>
   <label class="f">Status<select id="f${i}-st" data-fi="${i}" data-fk="st">${opt(['Open','Sent','Fixed','Not affected'],f.st)}</select></label>
+  <label class="f">Fix (KB or version)<input id="f${i}-fix" data-fi="${i}" data-fk="fix" value="${esc(f.fix)}" placeholder="KB5048667, Chrome 131" spellcheck="false"></label>
+  <label class="f">KEV due date<input type="date" id="f${i}-due" data-fi="${i}" data-fk="due" value="${esc(f.due)}"></label>
+  <label class="f">${ME?'Agreed date (re-check)':'Re-check on'}<input type="date" id="f${i}-recheck" data-fi="${i}" data-fk="recheck" value="${esc(f.recheck)}"></label>
+  <label class="f wide">Vendor link<input type="url" id="f${i}-link" data-fi="${i}" data-fk="link" value="${esc(f.link)}" placeholder="https://vendor.example/advisory" spellcheck="false" autocapitalize="off"></label>
   <label class="f wide">Action or notes<input id="f${i}-act" data-fi="${i}" data-fk="act" value="${esc(f.act)}" placeholder="Apply KB, update to latest version"></label></div>
-  <div class="row"><label class="chk"><input type="checkbox" id="f${i}-kev" data-fi="${i}" data-fk="kev"${f.kev?' checked':''}>Actively exploited (KEV)</label><label class="chk"><input type="checkbox" id="f${i}-inet" data-fi="${i}" data-fk="inet"${f.inet?' checked':''}>Internet facing</label><label class="chk"><input type="checkbox" id="f${i}-eol" data-fi="${i}" data-fk="eol"${f.eol?' checked':''}>End of life</label><button class="btn ghost sm" style="margin-left:auto" data-act="delFind" data-i="${i}">Remove</button></div>
+  <div class="row">${fchk(i,'kev',f,'Actively exploited (KEV)')}${fchk(i,'inet',f,'Internet facing')}${fchk(i,'eol',f,'End of life')}</div>
+  <div class="row vrow"><span>Verify</span>${fchk(i,'vVer',f,'New version confirmed')}${fchk(i,'vClosed',f,ME?'Falcon shows it closed':'Scanner shows it closed')}${fchk(i,'vReboot',f,'Reboot or old copy checked')}</div>
+  <div class="row"><button class="btn ghost sm" data-act="fixEmail" data-i="${i}">Copy fix email</button><button class="btn ghost sm" style="margin-left:auto" data-act="delFind" data-i="${i}">Remove</button></div>
  </div></details>`).join(''):'<p class="empty">No findings yet. Add one for each vulnerability worth tracking.</p>';
  renderOpenList();
 };
-const renderOpenList=()=>{const o=S.finds.map((f,i)=>[f,i]).filter(([f])=>isOpen(f)).sort((a,b)=>URANK[urg(a[0])[0]]-URANK[urg(b[0])[0]]);$('#openList').innerHTML=o.length?o.map(([f])=>`<li>${findSum(f)}</li>`).join(''):'<li class="empty">No open findings.</li>';};
+const renderOpenList=()=>{const o=S.finds.filter(isOpen).slice().sort(fcmp);$('#openList').innerHTML=o.length?o.map(f=>`<li>${findSum(f)}</li>`).join(''):'<li class="empty">No open findings.</li>';};
+const fixEmail=f=>{
+ const id=String(f.id||'').trim().toUpperCase(),nm=id||String(f.p||'').trim()||'a vulnerability';
+ const L=[`Subject: Security fix needed: ${nm}${f.n?` on ${f.n} machines`:''}`,'',`Hi ${String(f.own||'').trim()||'team'},`,'',
+  `${ME?'Falcon shows':'Our vulnerability scan shows'} ${id||'a vulnerability'} (${[String(f.p||'').trim(),f.sev,`exploited: ${f.kev?'yes':'no'}`].filter(Boolean).join(', ')}) on ${f.n||'some of your'} machines${f.inet?', including internet facing machines':''}.`];
+ L.push(f.fix?`The fix is ${f.fix}${f.link?`: ${f.link}`:'.'}`:(f.link?`Vendor details: ${f.link}`:'The fix is in the vendor advisory.'));
+ if(f.kev&&f.due)L.push(`CISA's due date for this one is ${niceDate(f.due)}.`);
+ L.push(ME?'Could you patch it through PDQ or the normal patching process and let me know the date it will be applied?':'Could you let me know when it can be applied?','I will re-check after your patch window. The list of affected machines is attached.','','Thanks,',S.by||'');
+ return L.join('\n');
+};
+const defRecheck=f=>{const land=ymd(nextLand());const d=daysTo(f.due);return f.kev&&d!==null&&d>=0&&f.due<land?f.due:land;};
+const dueItems=()=>{const L=[];S.finds.forEach(f=>{if(!isOpen(f))return;const nm=esc(f.id||f.p||'a finding'),r=daysTo(f.recheck),d=daysTo(f.due);
+ if(r!==null&&r<=0)L.push(`re-check <b>${nm}</b> ${r<0?`(${-r} day${r===-1?'':'s'} late)`:'today'}`);
+ if(f.kev&&d!==null&&d<=3)L.push(`KEV due date for <b>${nm}</b> ${d<0?`passed ${-d} day${d===-1?'':'s'} ago`:d===0?'is today':`is in ${d} day${d===1?'':'s'}`}`);});return L;};
+
+/* actions */
+const actNeed=k=>ACTS.find(a=>a[0]===k)?.[2]||'why';
+const renderActForm=()=>{$('#a-type').innerHTML=ACTS.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');actHint();};
+const actHint=()=>{const n=actNeed($('#a-type').value);$('#a-conf').hidden=n!=='confirm';$('#a-hint').textContent=n==='approve'?'Needs approval first. Add who approved it.':n==='confirm'?`Confirm it's retired in AD and ${INV} first.`:'No approval needed. Log the reason.';};
+const actBy=a=>a.by||(a.conf?`Confirmed retired in AD and ${INV}`:'None needed');
+const renderActs=()=>{const A=S.day.acts||[];$('#acts').innerHTML=A.length?A.map((a,i)=>`<li><time>${esc(hm(a.t))} UTC</time><b>${esc(a.host)}</b><span>${esc(actLab(a.type))}</span><span class="small">${esc(a.why)} · ${esc(actBy(a))}</span><button class="x" data-act="delAct" data-i="${i}" aria-label="Remove action">×</button></li>`).join(''):'<li class="empty">No actions logged today.</li>';};
+
+/* doc links */
+const safeUrl=u=>{u=String(u||'').trim();return /^https?:\/\/\S+$/i.test(u)?u:'';};
+const renderDocLinks=()=>{$$('[data-doclink]').forEach(el=>{const u=safeUrl(S.links[el.dataset.doclink]);el.hidden=!u;el.innerHTML=u?`<a href="${esc(u)}" target="_blank" rel="noopener">${ME?'Open in BookStack':'Open procedure page'} ↗</a>`:'';});};
 
 /* triage */
 const renderTriage=()=>{
@@ -872,19 +1073,27 @@ const renderDone=()=>{$('#done').innerHTML=S.done.length?S.done.map((d,i)=>`<li 
 const snap=()=>{
  const date=S.day.date||today();
  return {date,by:S.by,start:S.day.start,gen:utc(),
-  checks:DAILY.map(k=>{const ids=stepIds(k);return {name:SEC[k],st:STL[S.day.status[k]]||'Not recorded',cls:S.day.status[k]||'na',notes:String(S.day.dn[k]||'').trim(),done:ids.filter(id=>S.checks.day[id]).length,total:ids.length};}),
-  metrics:MET.map(([k,l])=>({l,v:S.day.m[k]??''})).filter(x=>x.v!==''),
-  finds:S.finds.filter(f=>isOpen(f)||f.upd===date).map(f=>({id:f.id,p:f.p,sev:f.sev,kev:f.kev,inet:f.inet,eol:f.eol,run:f.run,n:f.n,own:f.own,st:f.st,act:f.act,u:urg(f)[1],ur:urg(f)[0]})).sort((a,b)=>URANK[a.ur]-URANK[b.ur]),
+  checks:DAILY.map(k=>{const ids=stepIds(k);return {k,name:SEC[k],st:STL[S.day.status[k]]||'Not recorded',cls:S.day.status[k]||'na',notes:String(S.day.dn[k]||'').trim(),done:ids.filter(id=>S.checks.day[id]).length,total:ids.length};}),
+  metrics:MET.map(([k,l])=>({k,l,v:S.day.m[k]??''})).filter(x=>x.v!==''),
+  finds:S.finds.filter(f=>isOpen(f)||f.upd===date).slice().sort(fcmp).map(f=>({id:f.id,p:f.p,sev:f.sev,kev:f.kev,inet:f.inet,eol:f.eol,run:f.run,n:f.n,own:f.own,st:f.st,act:[f.fix?`Fix: ${f.fix}`:'',f.act].filter(Boolean).join('. '),due:f.due,recheck:f.recheck,u:urg(f)[1],ur:urg(f)[0]})),
+  acts:(S.day.acts||[]).map(a=>({t:hm(a.t),tl:lt(a.t),host:a.host,lab:actLab(a.type),why:a.why,by:actBy(a)})),
+  tier4:!!S.checks.day['siem-i'],
   alerts:S.done.map(d=>({t:hm(d.t),tl:lt(d.t),name:d.name||'Unnamed alert',sev:d.sev||'',host:d.host||'',v:VL[d.v]||'',notes:d.notes||''})),
   emails:String(S.day.emails||'').trim(),follow:String(S.day.follow||'').trim(),other:String(S.day.other||'').trim()};
 };
 const cell=s=>esc(s).replace(/\n/g,'<br>');
 const yn=b=>b?'Yes':'No';
+const shortD=x=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(x||''))return x||'';const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'});};
+const exCell=f=>f.kev?`Yes${f.due?`, due ${shortD(f.due)}`:''}`:'No';
+const stCell=f=>`${f.st}${f.recheck&&(f.st==='Open'||f.st==='Sent')?`, re-check ${shortD(f.recheck)}`:''}`;
+const actsOf=r=>Array.isArray(r.acts)?r.acts:[];
+const metSec=m=>{const k=m.k||OLDL[m.l];const x=MET.find(y=>y[0]===k);return x?SEC[x[2]].replace('Falcon Complete ',''):'';};
 const repHTML=r=>{
  const meta=[niceDate(r.date),r.by?`Prepared by ${r.by}`:'',r.start?`Started ${hmBoth(r.start)}`:'',`Generated ${both(r.gen)}`].filter(Boolean).map(esc).join(' · ');
  let h=`<h1>Daily security report</h1><p class="meta">${meta}</p><h2>Daily checks</h2><table><thead><tr><th>Check</th><th>Status</th><th>Steps</th><th>Notes</th></tr></thead><tbody>${r.checks.map(c=>`<tr><td>${esc(c.name)}</td><td class="s-${esc(c.cls)}">${esc(c.st)}</td><td>${c.done}/${c.total}</td><td>${cell(c.notes)}</td></tr>`).join('')}</tbody></table>`;
- if(r.metrics.length)h+=`<h2>Numbers</h2><table><thead><tr>${r.metrics.map(m=>`<th>${esc(m.l)}</th>`).join('')}</tr></thead><tbody><tr>${r.metrics.map(m=>`<td>${esc(m.v)}</td>`).join('')}</tr></tbody></table>`;
- h+=`<h2>Findings</h2>`+(r.finds.length?`<table><thead><tr><th>Urgency</th><th>CVE or name</th><th>Product</th><th>Severity</th><th>Exploited</th><th>We run it</th><th>Machines</th><th>Owner</th><th>Status</th><th>Action</th></tr></thead><tbody>${r.finds.map(f=>`<tr><td>${esc(f.u)}</td><td>${esc(f.id)}</td><td>${esc(f.p)}</td><td>${esc(f.sev)}</td><td>${yn(f.kev)}</td><td>${esc(f.run)}</td><td>${esc(f.n)}</td><td>${esc(f.own)}</td><td>${esc(f.st)}</td><td>${cell(f.act)}</td></tr>`).join('')}</tbody></table>`:'<p>No open findings.</p>');
+ if(r.metrics.length)h+=`<h2>Numbers</h2><table><thead><tr><th>Area</th><th>Number</th><th>Value</th></tr></thead><tbody>${r.metrics.map(m=>`<tr><td>${esc(metSec(m))}</td><td>${esc(m.l)}</td><td>${esc(fmtN(m.v))}</td></tr>`).join('')}</tbody></table>`;
+ h+=`<h2>Findings</h2>`+(r.finds.length?`<table><thead><tr><th>Urgency</th><th>CVE or name</th><th>Product</th><th>Severity</th><th>Exploited</th><th>We run it</th><th>Machines</th><th>Owner</th><th>Status</th><th>Action</th></tr></thead><tbody>${r.finds.map(f=>`<tr><td>${esc(f.u)}</td><td>${esc(f.id)}</td><td>${esc(f.p)}</td><td>${esc(f.sev)}</td><td>${esc(exCell(f))}</td><td>${esc(f.run)}</td><td>${esc(f.n)}</td><td>${esc(f.own)}</td><td>${esc(stCell(f))}</td><td>${cell(f.act)}</td></tr>`).join('')}</tbody></table>`:'<p>No open findings.</p>');
+ if(actsOf(r).length)h+=`<h2>Actions taken</h2><table><thead><tr><th>UTC</th><th>Local</th><th>Machine</th><th>Action</th><th>Why</th><th>Approved by</th></tr></thead><tbody>${actsOf(r).map(a=>`<tr><td>${esc(a.t)}</td><td>${esc(a.tl)}</td><td>${esc(a.host)}</td><td>${esc(a.lab)}</td><td>${cell(a.why)}</td><td>${esc(a.by)}</td></tr>`).join('')}</tbody></table>`;
  h+=`<h2>Alerts worked</h2>`+(r.alerts.length?`<table><thead><tr><th>UTC</th><th>Local</th><th>Severity</th><th>Alert</th><th>Host</th><th>Verdict</th></tr></thead><tbody>${r.alerts.map(a=>`<tr><td>${esc(a.t)}</td><td>${esc(a.tl||'')}</td><td>${esc(a.sev)}</td><td>${esc(a.name)}</td><td>${esc(a.host)}</td><td>${esc(a.v)}</td></tr>`).join('')}</tbody></table>${r.alerts.map(a=>a.notes?`<h3>${esc(a.name)}</h3><pre>${esc(a.notes)}</pre>`:'').join('')}`:'<p>None.</p>');
  if(r.emails)h+=`<h2>Emails sent</h2><p>${cell(r.emails)}</p>`;
  if(r.follow)h+=`<h2>Follow ups for tomorrow</h2><p>${cell(r.follow)}</p>`;
@@ -896,9 +1105,10 @@ const docHTML=r=>`<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><
 const md=s=>String(s??'').replace(/\|/g,'\\|').replace(/\r?\n/g,'<br>');
 const repMD=r=>{
  const L=[`# Daily security report: ${r.date}`,'',[niceDate(r.date),r.by&&`Prepared by ${r.by}`,r.start&&`Started ${hmBoth(r.start)}`,`Generated ${both(r.gen)}`].filter(Boolean).join(' · '),'','## Daily checks','','| Check | Status | Steps | Notes |','|---|---|---|---|',...r.checks.map(c=>`| ${md(c.name)} | ${md(c.st)} | ${c.done}/${c.total} | ${md(c.notes)} |`)];
- if(r.metrics.length)L.push('','## Numbers','',`| ${r.metrics.map(m=>md(m.l)).join(' | ')} |`,`|${r.metrics.map(()=>'---').join('|')}|`,`| ${r.metrics.map(m=>md(m.v)).join(' | ')} |`);
+ if(r.metrics.length)L.push('','## Numbers','','| Area | Number | Value |','|---|---|---|',...r.metrics.map(m=>`| ${md(metSec(m))} | ${md(m.l)} | ${md(fmtN(m.v))} |`));
  L.push('','## Findings','');
- if(r.finds.length)L.push('| Urgency | CVE or name | Product | Severity | Exploited | We run it | Machines | Owner | Status | Action |','|---|---|---|---|---|---|---|---|---|---|',...r.finds.map(f=>`| ${md(f.u)} | ${md(f.id)} | ${md(f.p)} | ${md(f.sev)} | ${yn(f.kev)} | ${md(f.run)} | ${md(f.n)} | ${md(f.own)} | ${md(f.st)} | ${md(f.act)} |`));else L.push('No open findings.');
+ if(r.finds.length)L.push('| Urgency | CVE or name | Product | Severity | Exploited | We run it | Machines | Owner | Status | Action |','|---|---|---|---|---|---|---|---|---|---|',...r.finds.map(f=>`| ${md(f.u)} | ${md(f.id)} | ${md(f.p)} | ${md(f.sev)} | ${md(exCell(f))} | ${md(f.run)} | ${md(f.n)} | ${md(f.own)} | ${md(stCell(f))} | ${md(f.act)} |`));else L.push('No open findings.');
+ if(actsOf(r).length)L.push('','## Actions taken','','| UTC | Local | Machine | Action | Why | Approved by |','|---|---|---|---|---|---|',...actsOf(r).map(a=>`| ${md(a.t)} | ${md(a.tl)} | ${md(a.host)} | ${md(a.lab)} | ${md(a.why)} | ${md(a.by)} |`));
  L.push('','## Alerts worked','');
  if(r.alerts.length){L.push('| UTC | Local | Severity | Alert | Host | Verdict |','|---|---|---|---|---|---|',...r.alerts.map(a=>`| ${md(a.t)} | ${md(a.tl||'')} | ${md(a.sev)} | ${md(a.name)} | ${md(a.host)} | ${md(a.v)} |`));r.alerts.forEach(a=>{if(a.notes)L.push('',`### ${a.name}`,'','```',a.notes,'```');});}else L.push('None.');
  [['Emails sent',r.emails],['Follow ups for tomorrow',r.follow],['Other notes',r.other]].forEach(([h,v])=>{if(v)L.push('',`## ${h}`,'',v);});
@@ -906,8 +1116,9 @@ const repMD=r=>{
 };
 const repTXT=r=>{
  const L=['DAILY SECURITY REPORT',niceDate(r.date),...(r.by?[`Prepared by: ${r.by}`]:[]),...(r.start?[`Started: ${both(r.start)}`]:[]),`Generated: ${both(r.gen)}`,'','DAILY CHECKS',...r.checks.map(c=>`- ${c.name}: ${c.st} (${c.done}/${c.total} steps)${c.notes?`\n    ${c.notes.replace(/\n/g,'\n    ')}`:''}`)];
- if(r.metrics.length)L.push('','NUMBERS',...r.metrics.map(m=>`- ${m.l}: ${m.v}`));
- L.push('','FINDINGS',...(r.finds.length?r.finds.map(f=>`- [${f.u}] ${f.id||'No ID'} | ${f.p||'Product not listed'} | ${f.sev}${f.kev?' | exploited':''} | we run it: ${f.run}${f.n?` (${f.n})`:''} | owner: ${f.own||'?'} | ${f.st}${f.act?`\n    ${f.act}`:''}`):['None open.']));
+ if(r.metrics.length)L.push('','NUMBERS',...r.metrics.map(m=>`- ${metSec(m)}, ${m.l}: ${fmtN(m.v)}`));
+ L.push('','FINDINGS',...(r.finds.length?r.finds.map(f=>`- [${f.u}] ${f.id||'No ID'} | ${f.p||'Product not listed'} | ${f.sev}${f.kev?` | exploited${f.due?`, KEV due ${shortD(f.due)}`:''}`:''} | we run it: ${f.run}${f.n?` (${f.n})`:''} | owner: ${f.own||'?'} | ${stCell(f)}${f.act?`\n    ${f.act}`:''}`):['None open.']));
+ if(actsOf(r).length)L.push('','ACTIONS TAKEN',...actsOf(r).map(a=>`- ${a.t} UTC${a.tl?` (${a.tl})`:''} | ${a.host} | ${a.lab} | why: ${a.why} | approved by: ${a.by}`));
  L.push('','ALERTS WORKED',...(r.alerts.length?r.alerts.map(a=>`- ${a.t} UTC${a.tl?` (${a.tl})`:''} | ${a.sev||'?'} | ${a.name} | ${a.host||'?'} | ${a.v}`):['None.']));
  [['EMAILS SENT',r.emails],['FOLLOW UPS FOR TOMORROW',r.follow],['OTHER NOTES',r.other]].forEach(([h,v])=>{if(v)L.push('',h,v);});
  return L.join('\n');
@@ -917,15 +1128,16 @@ const repCSV=r=>{
  const rows=[['Date','Type','Item','Status','Details','Owner','Machines','Time']];
  r.checks.forEach(c=>rows.push([r.date,'Check',c.name,c.st,`${c.done}/${c.total} steps. ${c.notes}`.trim(),'','','']));
  r.metrics.forEach(m=>rows.push([r.date,'Number',m.l,m.v,'','','','']));
- r.finds.forEach(f=>rows.push([r.date,'Finding',[f.id,f.p].filter(Boolean).join(' '),f.st,`Urgency: ${f.u}. Severity: ${f.sev}. Exploited: ${yn(f.kev)}. Internet facing: ${yn(f.inet)}. End of life: ${yn(f.eol)}. We run it: ${f.run}. ${f.act}`.trim(),f.own,f.n,'']));
+ r.finds.forEach(f=>rows.push([r.date,'Finding',[f.id,f.p].filter(Boolean).join(' '),stCell(f),`Urgency: ${f.u}. Severity: ${f.sev}. Exploited: ${exCell(f)}. Internet facing: ${yn(f.inet)}. End of life: ${yn(f.eol)}. We run it: ${f.run}. ${f.act}`.trim(),f.own,f.n,'']));
  r.alerts.forEach(a=>rows.push([r.date,'Alert',a.name,a.v,`Severity: ${a.sev}. Host: ${a.host}`,'','',`${a.t} UTC${a.tl?` (${a.tl})`:''}`]));
+ actsOf(r).forEach(a=>rows.push([r.date,'Action',a.lab,'',`Why: ${a.why}. Approved by: ${a.by}`,'',a.host,`${a.t} UTC${a.tl?` (${a.tl})`:''}`]));
  [['Emails sent',r.emails],['Follow up',r.follow],['Note',r.other]].forEach(([t,v])=>{if(v)rows.push([r.date,t,'','',v,'','','']);});
  return '\uFEFF'+rows.map(x=>x.map(csvq).join(',')).join('\r\n');
 };
 const renderReport=()=>{$('#preview').innerHTML=repHTML(snap());$('#r-date').value=S.day.date||today();$('#r-by').value=S.by||'';};
-const histHTML=()=>S.history.length?S.history.slice().reverse().map(h=>{const r=h.r;const acts=r.checks.filter(c=>c.cls==='act').length;return `<li><b>${esc(niceDate(r.date))}</b><span class="small">${r.finds.length} findings · ${r.alerts.length} alerts${acts?` · ${acts} needed action`:''}</span><span class="row"><button class="btn ghost sm" data-act="hPDF" data-d="${esc(r.date)}">PDF</button><button class="btn ghost sm" data-act="hHTML" data-d="${esc(r.date)}">HTML</button><button class="btn ghost sm" data-act="hCSV" data-d="${esc(r.date)}">CSV</button><button class="btn ghost sm" data-act="hMD" data-d="${esc(r.date)}">MD</button><button class="btn ghost sm" data-act="hDel" data-d="${esc(r.date)}">Delete</button></span></li>`;}).join(''):'<li class="empty">No saved reports yet.</li>';
+const histHTML=()=>S.history.length?S.history.slice().reverse().map(h=>{const r=h.r;const acts=r.checks.filter(c=>c.cls==='act').length;return `<li><b>${esc(niceDate(r.date))}</b><span class="small">${r.finds.length} findings · ${r.alerts.length} alerts${acts?` · ${acts} needed action`:''}</span><span class="row"><button class="btn ghost sm" data-act="hPDF" data-d="${esc(r.date)}">PDF</button><button class="btn ghost sm" data-act="hHTML" data-d="${esc(r.date)}">HTML</button><button class="btn ghost sm" data-act="hCSV" data-d="${esc(r.date)}">CSV</button><button class="btn ghost sm" data-act="hMD" data-d="${esc(r.date)}">MD</button><button class="btn ghost sm" data-act="hRow" data-d="${esc(r.date)}">Row</button><button class="btn ghost sm" data-act="hDel" data-d="${esc(r.date)}">Delete</button></span></li>`;}).join(''):'<li class="empty">No saved reports yet.</li>';
 const renderHist=()=>{$('#hist').innerHTML=histHTML();};
-const hasContent=r=>r.checks.some(c=>c.cls!=='na'||c.notes||c.done)||r.metrics.length||r.alerts.length||r.emails||r.follow||r.other;
+const hasContent=r=>r.checks.some(c=>c.cls!=='na'||c.notes||c.done)||r.metrics.length||r.alerts.length||actsOf(r).length||r.emails||r.follow||r.other;
 const pushHist=r=>{S.history=S.history.filter(h=>h.r.date!==r.date);S.history.push({r});S.history.sort((a,b)=>a.r.date<b.r.date?-1:1);if(S.history.length>90)S.history=S.history.slice(-90);};
 const histGet=d=>S.history.find(h=>h.r.date===d)?.r;
 const fname=(r,ext)=>`security-report-${r.date}.${ext}`;
@@ -937,6 +1149,53 @@ const printReport=r=>{
  try{window.print();}catch(e){restore();toast('Printing is blocked here. Export HTML and print that file.');}
  setTimeout(()=>{if(document.title!==old&&!matchMedia('print').matches)document.title=old;},3000);
 };
+
+/* log rows */
+const one=x=>String(x||'').trim().replace(/\s*\n+\s*/g,'; ');
+const chkOf=(r,k)=>r.checks.find(c=>c.k===k)||r.checks.find(c=>c.name===SEC[k])||{st:'',notes:''};
+const stNote=(r,k)=>{const c=chkOf(r,k);return [c.st&&c.st!=='Not recorded'?c.st:'',one(c.notes)].filter(Boolean).join(': ');};
+const mv=(r,k)=>{const m=(r.metrics||[]).find(x=>(x.k||OLDL[x.l])===k);return m?m.v:'';};
+const fmtN=v=>v===''||!isFinite(+v)?String(v||''):Number(v).toLocaleString('en-US');
+const joinS=a=>a.filter(Boolean).join('. ');
+const covCell=r=>{const p=[],u=mv(r,'unsensored'),nr=mv(r,'notrev');if(u!=='')p.push(`${ME?'Non-sensored':'Unmanaged'} ${fmtN(u)}${nr!==''?` (${fmtN(nr)} not reviewed)`:''}`);if(mv(r,'offline')!=='')p.push(`offline ${fmtN(mv(r,'offline'))}`);if(mv(r,'rfm')!=='')p.push(`reduced protection ${fmtN(mv(r,'rfm'))}`);return joinS([p.join(', '),stNote(r,'coverage')]);};
+const expCell=r=>{const p=[];if(mv(r,'toprisk')!=='')p.push(`${ME?'Red center':'Top-risk'} ${fmtN(mv(r,'toprisk'))}`);if(mv(r,'kevm')!=='')p.push(`KEV machines ${fmtN(mv(r,'kevm'))}`);if(mv(r,'paths')!=='')p.push(`attack paths ${fmtN(mv(r,'paths'))}`);const o=(r.finds||[]).filter(f=>f.st==='Open'||f.st==='Sent').length;return joinS([p.join(', '),o?`${o} open finding${o===1?'':'s'}`:'',stNote(r,'exposure')]);};
+const siemCell=r=>{const p=[];[['siemCrit','critical emails'],['siemPrompt','prompt emails'],['siemDash','dashboard reviewed'],['agents','DC agents']].forEach(([k,l])=>{if(mv(r,k)!=='')p.push(`${l} ${fmtN(mv(r,k))}`);});return joinS([p.join(', '),stNote(r,'siem')]);};
+const actCell=r=>actsOf(r).map(a=>`${a.host}: ${a.lab}${a.why?`, ${a.why}`:''} (${a.by==='None needed'?'no approval needed':a.by.startsWith('Confirmed')?a.by.toLowerCase():`approved by ${a.by}`})`).join('; ')||'None';
+const sentCell=r=>[one(r.emails),one(r.follow)].filter(Boolean).join('; ');
+const ROWS=[
+ {id:'day',t:'Daily results',cols:['Date','Hub','Messages','Coverage','Exposure','SIEM','Actions taken','Sent or follow up'],f:r=>[r.date,stNote(r,'hub'),stNote(r,'messages'),covCell(r),expCell(r),siemCell(r),actCell(r),sentCell(r)]}
+];
+const rowTable=(R,r)=>`<table><thead><tr>${R.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody><tr>${R.f(r).map(v=>`<td>${esc(v)}</td>`).join('')}</tr></tbody></table>`;
+const rowMD=(R,r)=>`| ${R.f(r).map(v=>md(v)||' ').join(' | ')} |`;
+const renderRows=()=>{const r=snap();$('#rows').innerHTML=ROWS.map(R=>`<div class="rowcard"><b>${esc(R.t)}</b><div class="row" style="margin-top:4px"><button class="btn sm" data-act="rowT" data-row="${R.id}">Copy as table</button><button class="btn ghost sm" data-act="rowM" data-row="${R.id}">Copy Markdown row</button></div><div class="paper">${rowTable(R,r)}</div></div>`).join('');};
+const copyRowT=async(R,r)=>{const html=rowTable(R,r),txt=R.f(r).join('\t');
+ try{if(window.ClipboardItem&&navigator.clipboard?.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);toast('Copied as a table.');}else{await navigator.clipboard.writeText(txt);toast('Copied as text.');}}
+ catch(e){toast('Copy blocked here. Try Copy Markdown row.');}};
+
+/* trends */
+const series=k=>{const day=S.day.date||today(),pts=[];S.history.forEach(h=>{const r=h.r;if(!r||r.date===day)return;const v=mv(r,k);if(v!==''&&isFinite(+v))pts.push([r.date,+v]);});const t=S.day.m[k];if(t!==undefined&&t!==''&&isFinite(+t))pts.push([day,+t]);return pts.slice(-30);};
+const spark=pts=>{const w=130,h=28,p=3,vs=pts.map(x=>x[1]),mn=Math.min(...vs),mx=Math.max(...vs),rg=mx-mn||1;const xy=pts.map(([,v],i)=>[p+i*(w-2*p)/Math.max(1,pts.length-1),h-p-(v-mn)/rg*(h-2*p)]);const L=xy[xy.length-1];return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" points="${xy.map(a=>a[0].toFixed(1)+','+a[1].toFixed(1)).join(' ')}"/><circle cx="${L[0].toFixed(1)}" cy="${L[1].toFixed(1)}" r="2.6" fill="currentColor"/></svg>`;};
+const renderTrends=()=>{const rows=MET.map(([k,l])=>[l,series(k)]).filter(x=>x[1].length>=2);$('#trends').innerHTML=rows.length?rows.map(([l,pts])=>{const a=pts[pts.length-1][1],b=pts[pts.length-2][1],d=a-b;return `<div class="tr"><span>${esc(l)}</span><b>${a.toLocaleString('en-US')}</b><span class="dl">${d===0?'same as':(d>0?'up ':'down ')+Math.abs(d).toLocaleString('en-US')+' from'} ${esc(shortD(pts[pts.length-2][0]))}</span><span style="color:var(--acc)">${spark(pts)}</span></div>`;}).join(''):'<p class="empty">Trends appear once you have numbers from at least two days.</p>';};
+
+/* evidence (personal) */
+const evidText=()=>{if(!ME)return '';const e=S.evid||{},F=e.fields||{};
+ const fmt=v=>{if(!v)return 'not recorded';const d=new Date(v);return isNaN(d)?v:`${utc(d)} (${d.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})})`;};
+ const a=e.alertT?new Date(e.alertT):null,m=e.mailT?new Date(e.mailT):null,delay=a&&m&&!isNaN(a)&&!isNaN(m)?Math.round((m-a)/60000):null;
+ const R=RULES.find(x=>x[0]===e.rule),have=EVF.filter(([k])=>F[k]).map(x=>x[1]),miss=EVF.filter(([k])=>!F[k]).map(x=>x[1]);
+ return ['WAZUH LIVE ALERT PATH EVIDENCE','',`Alert time: ${fmt(e.alertT)}`,`Email received: ${fmt(e.mailT)}`,...(delay!==null?[`Delay: ${delay} minute${delay===1?'':'s'}`]:[]),`Rule: ${R?`${R[0]} (${R[2]}, level ${R[1]}): ${R[3]}`:'not recorded'}`,`Domain controller: ${e.dc||'not recorded'}`,`Fields present: ${have.join(', ')||'none checked'}`,`Fields missing: ${miss.join(', ')||'none'}`,...(String(e.notes||'').trim()?['',`Notes: ${String(e.notes).trim()}`]:[]),'',`Recorded by ${S.by||'me'}, ${both(utc())}`].join('\n');};
+const renderEvid=()=>{if(!ME)return;const e=S.evid;
+ $('#ruleLegend').innerHTML=`<table class="rl"><thead><tr><th>Rule</th><th>Lvl</th><th>Tier</th><th>Legend</th><th>Mail</th></tr></thead><tbody>${RULES.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${esc(r[3])}</td><td>${r[4]}</td></tr>`).join('')}</tbody></table><p class="small">Tier and email come from the integration allow-list, not the level alone.</p>`;
+ $('#ev-rule').innerHTML='<option value="">Pick one</option>'+RULES.filter(r=>r[4]==='Yes').map(r=>`<option value="${r[0]}"${e.rule===r[0]?' selected':''}>${r[0]} (${r[2]}) ${esc(r[3])}</option>`).join('');
+ $('#evFields').innerHTML=EVF.map(([k,l])=>`<label class="chk"><input type="checkbox" id="evf-${k}" data-evf="${k}"${e.fields?.[k]?' checked':''}>${esc(l)}</label>`).join('');
+ $$('[data-ev]').forEach(el=>{if(el.tagName!=='SELECT')el.value=e[el.dataset.ev]||'';});
+ $('#evidOut').value=evidText();};
+
+/* backup */
+let PENDING=null;
+const restoreRead=file=>{const fr=new FileReader();fr.onload=()=>{let j=null;try{j=JSON.parse(String(fr.result||''));}catch(e){}const d=j&&typeof j==='object'?(j.data&&typeof j.data==='object'?j.data:j):null;
+ if(!d||!('v' in d)||!d.checks){toast('That file is not a checklist backup.');return;}
+ PENDING=d;const box=$('#restoreAsk');box.hidden=false;box.innerHTML=`<strong>Replace everything?</strong>This backup${j.exported?` from ${esc(j.exported)}`:''} has ${(d.history||[]).length} saved days and ${(d.finds||[]).length} findings. Restoring replaces everything on this page. <div class="row"><button class="btn sm" data-act="restoreYes">Replace with backup</button><button class="btn ghost sm" data-act="restoreNo">Cancel</button></div>`;};
+ fr.onerror=()=>toast('Could not read that file.');fr.readAsText(file);};
 
 /* weekly */
 const secondTue=(y,m)=>{const f=new Date(y,m,1);return new Date(y,m,1+((9-f.getDay())%7)+7);};
@@ -956,17 +1215,22 @@ const monday=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));r
 const renderWeek=()=>{const cur=monday(),[a,n]=countDone(['vuln','cleanup']),old=S.week&&S.week!==cur;$$('.wk').forEach(el=>{el.innerHTML=old?`<span class="wkold">These checks are from the week of ${esc(niceDate(S.week))}.</span> <button class="btn sm" data-act="weekNow">Start this week</button>`:`Week of ${esc(niceDate(cur))} · ${a} of ${n} weekly checks done`;});};
 const weekOf=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
 const emailText=()=>{
- const rows=S.finds.filter(isOpen).slice().sort((a,b)=>URANK[urg(a)[0]]-URANK[urg(b)[0]]);
- const L=[`Subject: Weekly vulnerability summary, week of ${weekOf()}`,'','Hi,','',rows.length?`Here are this week's vulnerabilities that may need attention, most urgent first.`:`I didn't find any new vulnerabilities this week that look like they need action.`];
- rows.forEach((f,i)=>{
-  const id=String(f.id||'').trim().toUpperCase();
-  L.push('',`${i+1}. ${id||'No CVE ID'} | ${String(f.p||'').trim()||'Product not listed'} | ${f.sev}${f.kev?' | Actively exploited (on CISA KEV)':''}${f.eol?' | End of life':''}`,`   Urgency: ${urg(f)[1]}`,`   Affects us: ${f.run}${f.n?` (${f.n})`:''}${f.inet?', internet facing':''}`);
+ const rows=S.finds.filter(isOpen).slice().sort(fcmp),groups=[],byFix={};
+ rows.forEach(f=>{const k=String(f.fix||'').trim().toLowerCase();if(k&&byFix[k]){byFix[k].items.push(f);return;}const g={fix:String(f.fix||'').trim(),items:[f]};if(k)byFix[k]=g;groups.push(g);});
+ const L=[`Subject: Weekly vulnerability summary, week of ${weekOf()}`,'','Hi,','',rows.length?`Here are this week's open vulnerabilities, most urgent first.`:`I didn't find any new vulnerabilities this week that look like they need action.`];
+ groups.forEach((g,i)=>{
+  const f=g.items[0],ids=g.items.map(x=>String(x.id||'').trim().toUpperCase()||'No CVE ID');
+  L.push('',`${i+1}. ${ids.join(', ')} | ${String(f.p||'').trim()||'Product not listed'} | ${f.sev}${g.items.some(x=>x.kev)?' | Actively exploited (on CISA KEV)':''}${f.eol?' | End of life':''}`);
+  if(g.items.length>1)L.push(`   One fix covers all ${g.items.length}: ${g.fix}`);else if(g.fix)L.push(`   Fix: ${g.fix}`);
+  L.push(`   Urgency: ${urg(f)[1]}${g.items.some(dueBeforeCycle)?' (the KEV due date comes before the next patch cycle)':''}`,`   Affects us: ${f.run}${f.n?` (${f.n})`:''}${f.inet?', internet facing':''}`);
   if(f.own)L.push(`   Owner: ${f.own}`);
   if(String(f.act||'').trim())L.push(`   Recommended action: ${String(f.act).trim()}`);
-  L.push(`   Status: ${f.st}`);
-  if(/^CVE-\d{4}-\d{4,}$/.test(id))L.push(`   Details: https://nvd.nist.gov/vuln/detail/${id}`);
+  const due=g.items.map(x=>x.due).filter(Boolean).sort()[0];if(due)L.push(`   KEV due date: ${niceDate(due)}`);
+  L.push(`   Status: ${f.st}${f.recheck?`, ${ME?'agreed date':'re-check'} ${niceDate(f.recheck)}`:''}`);
+  g.items.forEach(x=>{const id=String(x.id||'').trim().toUpperCase();if(/^CVE-\d{4}-\d{4,}$/.test(id))L.push(`   Details: https://nvd.nist.gov/vuln/detail/${id}`);});
  });
  L.push('','Let me know if you want me to look deeper into any of these.');
+ if(S.by)L.push('',S.by);
  return L.join('\n');
 };
 
@@ -974,6 +1238,8 @@ const renderRef=()=>{
  $('#mitre').innerHTML=MITRE.map(([id,n,tac,looks,fp,path])=>`<article><a href="https://attack.mitre.org/techniques/${path}/" target="_blank" rel="noopener">${id} ↗</a><h4>${esc(n)}</h4><div class="tac">${esc(tac)}</div><dl><dt>In an alert</dt><dd>${esc(looks)}</dd><dt>Often harmless when</dt><dd>${esc(fp)}</dd></dl></article>`).join('');
  $('#toolsList').innerHTML=TOOLS.map(([n,u,d])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a><span>${esc(d)}</span></li>`).join('');
  $('#gloss').innerHTML=GLOSS.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('');
+ const tb=(rows,h1,h2)=>`<table><thead><tr><th>${h1}</th><th>${h2}</th></tr></thead><tbody>${rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>`;
+ $('#evts').innerHTML=tb(EVENTS,'Event ID','What it means');$('#codes').innerHTML=tb(CODES,'Status','Meaning');$('#ltypes').innerHTML=tb(LTYPES,'Type','Meaning');$('#sids').innerHTML=tb(SIDS,'SID','Group or account');
 };
 
 const syncFields=()=>{
@@ -982,11 +1248,12 @@ const syncFields=()=>{
  $$('[data-dn]').forEach(el=>{el.value=S.day.dn[el.dataset.dn]||'';});
  $$('[data-day]').forEach(el=>{el.value=el.dataset.day==='date'?(S.day.date||today()):(S.day[el.dataset.day]||'');});
  $('#r-by').value=S.by||'';$('#lag').value=S.lag;
+ $$('[data-lk]').forEach(el=>{el.value=S.links[el.dataset.lk]||'';});
 };
 const applyTips=()=>{document.body.classList.toggle('notips',!S.tips);const b=$('#tipsBtn');b.textContent=S.tips?'Hide tips':'Show tips';b.setAttribute('aria-pressed',String(!S.tips));};
-const refresh=()=>{updateTabs();renderSub();renderStatus();renderWeek();$('#notesOut').value=notesText();$('#emailOut').value=emailText();renderVerdict();if(S.view==='report')$('#preview').innerHTML=repHTML(snap());save();};
+const refresh=()=>{updateTabs();renderSub();renderStatus();renderWeek();$('#notesOut').value=notesText();$('#emailOut').value=emailText();renderVerdict();if(S.view==='report'){$('#preview').innerHTML=repHTML(snap());renderRows();renderTrends();}if(ME)$('#evidOut').value=evidText();save();};
 const resetAlert=()=>{S.cur={log:[]};S.checks.alert={};ALERT.forEach(renderSteps);renderTriage();syncFields();renderLog();};
-const renderAll=()=>{applyTips();Object.keys(PH).forEach(renderSteps);renderToday();renderMetrics();renderFinds();renderTriage();syncFields();renderLog();renderDone();renderPT();renderHist();show(S.view);refresh();};
+const renderAll=()=>{applyTips();Object.keys(PH).forEach(renderSteps);renderToday();renderMetrics();renderFinds();renderTriage();syncFields();renderLog();renderDone();renderActs();renderDocLinks();renderEvid();renderPT();renderHist();show(S.view);refresh();};
 const newDay=()=>{const r=snap();if(hasContent(r))pushHist(r);S.day=freshDay();S.checks.day={};S.done=[];S.finds=S.finds.filter(isOpen);renderAll();show('hub',true);toast(hasContent(r)?`Saved ${niceDate(r.date)} to history. Ready for today.`:'Ready for today.');};
 
 const ACT={
@@ -994,8 +1261,27 @@ const ACT={
  next:()=>{const i=VIEWS.indexOf(S.view);if(i<VIEWS.length-1)show(VIEWS[i+1],true);},
  tips:()=>{S.tips=!S.tips;applyTips();save();},
  startDay:()=>{touchDay();refresh();toast('Day started');},
- addFind:()=>{const d=today();S.finds.push({id:'',p:'',sev:'High',kev:false,inet:false,eol:false,run:'Unknown',n:'',own:'',st:'Open',act:'',added:d,upd:d});touchDay();renderFinds(S.finds.length-1);refresh();const el=$(`#f${S.finds.length-1}-id`);if(el)el.focus();},
+ addFind:()=>{S.finds.push(NEWF());touchDay();renderFinds(S.finds.length-1);refresh();const el=$(`#f${S.finds.length-1}-id`);if(el)el.focus();},
  delFind:b=>confirmTap(b,()=>{S.finds.splice(+b.dataset.i,1);renderFinds();refresh();}),
+ fixEmail:b=>{const f=S.finds[+b.dataset.i];if(f)copy(fixEmail(f));},
+ goActs:()=>{show('report');const h=$('#actsH');if(h)h.scrollIntoView({block:'start'});setTimeout(()=>$('#a-host').focus({preventScroll:true}),50);},
+ addAct:()=>{const host=$('#a-host').value.trim(),type=$('#a-type').value,why=$('#a-why').value.trim(),by=$('#a-by').value.trim(),need=actNeed(type);
+  if(!host){toast('Add the machine name first.');$('#a-host').focus();return;}
+  if(need==='approve'&&!by){toast('This action needs approval. Add who approved it.');$('#a-by').focus();return;}
+  if(need==='confirm'&&!($('#a-ad').checked&&$('#a-inv').checked)){toast(`Confirm it's retired in both AD and ${INV} first.`);return;}
+  if(!why){toast('Add why you did it.');$('#a-why').focus();return;}
+  S.day.acts.push({t:utc(),host,type,why,by,conf:need==='confirm'});touchDay();
+  ['#a-host','#a-why','#a-by'].forEach(x=>{$(x).value='';});$('#a-ad').checked=false;$('#a-inv').checked=false;renderActs();refresh();toast('Action logged.');},
+ delAct:b=>{S.day.acts.splice(+b.dataset.i,1);renderActs();refresh();},
+ rowT:b=>{const R=ROWS.find(x=>x.id===b.dataset.row);if(R)copyRowT(R,snap());},
+ rowM:b=>{const R=ROWS.find(x=>x.id===b.dataset.row);if(R)copy(rowMD(R,snap()));},
+ hRow:b=>{const r=histGet(b.dataset.d);if(r)copyRowT(ROWS[0],r);},
+ backup:()=>{download(`checklist-backup-${today()}.json`,JSON.stringify({app:'security-daily-checklist',exported:utc(),data:S},null,1),'application/json');},
+ restore:()=>{$('#restoreFile').value='';$('#restoreFile').click();},
+ restoreYes:()=>{if(!PENDING)return;S=load(PENDING);PENDING=null;$('#restoreAsk').hidden=true;renderAll();save();toast('Backup restored.');},
+ restoreNo:()=>{PENDING=null;$('#restoreAsk').hidden=true;},
+ copyEvid:()=>copy(evidText(),$('#evidOut')),
+ clearEvid:b=>confirmTap(b,()=>{S.evid={fields:{}};renderEvid();save();}),
  addLog:()=>{const inp=$('#logIn'),x=inp.value.trim();if(!x)return;if(!S.cur.start)S.cur.start=utc();S.cur.log.push({t:utc(),x});inp.value='';renderLog();refresh();},
  delLog:b=>{const step=S.cur.log[+b.dataset.i]?.id;S.cur.log.splice(+b.dataset.i,1);if(step){delete S.checks.alert[step];renderSteps('respond');}renderLog();refresh();},
  copyNotes:()=>copy(notesText(),$('#notesOut')),
@@ -1052,15 +1338,23 @@ document.addEventListener('input',e=>{
  if(d.f){S.cur[d.f]=t.value;if(!S.cur.start)S.cur.start=utc();$$(`[data-f="${d.f}"]`).forEach(o=>{if(o!==t)o.value=t.value;});if(['device','account','action'].includes(d.f))renderTriage();}
  else if(d.n){S.notes[d.n]=t.value;save();return;}
  else if(d.dn){S.day.dn[d.dn]=t.value;touchDay();}
- else if(d.m){S.day.m[d.m]=t.value;touchDay();}
+ else if(d.m){if(t.readOnly)return;S.day.m[d.m]=t.value;touchDay();if(d.m==='total'||d.m==='seen7'){const o=$('#m-offline');if(o){if(calcOff()){o.value=S.day.m.offline;o.readOnly=true;}else o.readOnly=false;}}}
+ else if(d.lk){S.links[d.lk]=t.value.trim();renderDocLinks();save();return;}
+ else if(d.ev){S.evid[d.ev]=t.value;$('#evidOut').value=evidText();save();return;}
+ else if(d.evf){S.evid.fields=S.evid.fields||{};S.evid.fields[d.evf]=t.checked;$('#evidOut').value=evidText();save();return;}
+ else if(t.id==='a-type'){actHint();return;}
  else if(d.day){if(d.day==='date'){if(!t.value)return;S.day.date=t.value;}else{S.day[d.day]=t.value;touchDay();}}
  else if(d.by){S.by=t.value;}
  else if(d.lag){S.lag=Math.max(0,Math.min(60,+t.value||0));renderPT();}
- else if(d.fi!==undefined){const i=+d.fi,f=S.finds[i];if(!f)return;f[d.fk]=t.type==='checkbox'?t.checked:t.value;f.upd=today();const sm=$(`#find-${i}>summary`);if(sm)sm.innerHTML=findSum(f);renderOpenList();}
+ else if(d.fi!==undefined){const i=+d.fi,f=S.finds[i];if(!f)return;f[d.fk]=t.type==='checkbox'?t.checked:t.value;f.upd=today();
+  if(d.fk==='st'&&t.value==='Sent'){if(!f.sent)f.sent=today();if(!f.recheck){f.recheck=defRecheck(f);const rc=$(`#f${i}-recheck`);if(rc)rc.value=f.recheck;toast(`Re-check set for ${niceDate(f.recheck)}. Change it if the team agrees on another date.`);}}
+  if(d.fk==='st'&&t.value==='Fixed'&&!f.fixed)f.fixed=today();
+  const sm=$(`#find-${i}>summary`);if(sm)sm.innerHTML=findSum(f);renderOpenList();}
  else return;
  refresh();
 });
 $('#logIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ACT.addLog();}});
+$('#restoreFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)restoreRead(f);});
 $('#tabs').addEventListener('keydown',e=>{
  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
  const cur=tabOf(S.view),i=TABS.findIndex(t=>t[0]===cur),j=i+(e.key==='ArrowRight'?1:-1);
@@ -1074,7 +1368,7 @@ const tick=()=>{
 const start=hot=>{
  S=load(hot);
  $('#embedNote').hidden=!embedded;
- buildTabs();renderRef();renderAll();
+ buildTabs();renderRef();renderActForm();renderAll();
  tick();setInterval(tick,1000);
  setInterval(()=>{renderStatus();},60000);
 };
