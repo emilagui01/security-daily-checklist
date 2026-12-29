@@ -41,7 +41,8 @@ I'm early in my security career and wanted one place that keeps my day consisten
 - Flags checks left over from yesterday or last week
 - Times shown in UTC with local time beside them
 - "Hide tips" shrinks every step to one line once you know the routine
-- Compact, dark holographic HUD style that works on desktop and phone
+- Two themes: a dark holographic HUD look, and a calm light Pro look for the office. Your choice is remembered
+- Compact layout that works on desktop and phone
 
 ## Security and privacy
 

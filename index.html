@@ -7,7 +7,8 @@
 <meta name="claude:search" content="A compact daily checklist for an entry level security analyst whose detections are handled by a managed EDR team. You check the managed team's hub and messages, sensor coverage and a vulnerability dashboard, track findings with suggested urgency, and build a daily report you can export as PDF, HTML, CSV or Markdown. Weekly tabs cover Patch Tuesday and end of life cleanup, plus an alert triage section. Dark holographic HUD look with glowing cyan lines.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
-<meta name="theme-color" content="#050b14">
+<meta name="theme-color" content="#050b14" id="themeColor">
+<script>try{if(localStorage.getItem('sdc-skin')==='pro')document.documentElement.setAttribute('data-skin','pro');}catch(e){}</script>
 <link rel="icon" href="data:,">
 <style>
 @font-face{font-family:Rajdhani;src:url(Rajdhani-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
@@ -55,12 +56,17 @@ input[type=checkbox]:checked{background:var(--sig);box-shadow:0 0 8px rgba(56,21
 .cur{display:flex;align-items:center;gap:6px;flex:1 1 100px}
 .bar{flex:1 1 40px;max-width:140px;height:5px;border-radius:3px;background:rgba(56,214,255,.15);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--sig);box-shadow:0 0 8px var(--sig)}
+.skin{display:inline-flex;align-self:center;margin:0 10px 0 auto;border:1px solid rgba(56,214,255,.4);border-radius:2px;overflow:hidden;flex:none}
+.skin button{min-height:26px;padding:0 9px;border:0;background:transparent;color:#9fd8ee;font-family:var(--h);font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
+.skin button[aria-pressed=true]{background:var(--sig);color:var(--dark)}
+@media(max-width:480px){.skin{margin-right:6px}.skin button{padding:0 6px;font-size:11.5px;letter-spacing:.03em;min-height:24px}}
 .bandbtn{min-height:26px;padding:1px 9px;border:0;border-radius:2px;background:var(--sig);color:var(--dark);font-family:var(--h);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
 </style>
 <header class="top">
   <div class="wrap">
     <div class="tg">
       <h1><svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="2 3"/><circle cx="20" cy="20" r="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity=".75"/><path class="sweep" d="M20 2a18 18 0 0 1 18 18" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="20" r="4" fill="currentColor"/></svg><span><span class="hw">Security </span>daily checklist</span></h1>
+      <span class="skin" role="group" aria-label="Theme"><button type="button" data-act="skin" data-v="hud" aria-pressed="true">HUD</button><button type="button" data-act="skin" data-v="pro" aria-pressed="false">Pro</button></span>
       <div class="clk"><span><span id="clock">--:--:--</span> UTC</span><span class="loc"><span class="dot"> · </span><span id="local"></span></span></div>
     </div>
     <div class="stats">
@@ -560,6 +566,79 @@ dl.gl dt{font-family:var(--h);font-weight:700;font-size:15px}dl.gl dd{margin:0;c
 #toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:var(--sig);color:var(--dark);padding:9px 14px;border-radius:2px;box-shadow:0 0 14px rgba(56,214,255,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:calc(100% - 32px)}
 #toast.on{opacity:1}
 #printArea{display:none}
+:root[data-skin=pro]{color-scheme:light;--bg:#f4f6f9;--ink:#1f2933;--mute:#5b6776;--line:#e3e7ec;--mist:#eef2f6;--sig:#1f5fa8;--link:#1d5ba3;--red:#b4232c;--amb:#9a5800;--grn:#1e7a3e;--dark:#ffffff;--f:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--h:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--m:Consolas,"Cascadia Mono",ui-monospace,Menlo,monospace}
+:root[data-skin=pro] body{background-image:none}
+:root[data-skin=pro] h1,:root[data-skin=pro] h2,:root[data-skin=pro] h3{text-transform:none;letter-spacing:0;font-weight:600}
+:root[data-skin=pro] h2{font-size:clamp(19px,2.4vw,22px);text-shadow:none}:root[data-skin=pro] h2::after{background:var(--line)}
+:root[data-skin=pro] h3{color:#33404d}
+:root[data-skin=pro] input,:root[data-skin=pro] select,:root[data-skin=pro] textarea{background:#fff;border-color:#c5cdd7;border-radius:4px}
+:root[data-skin=pro] input:focus,:root[data-skin=pro] select:focus,:root[data-skin=pro] textarea:focus{border-color:var(--sig);box-shadow:0 0 0 2px rgba(31,95,168,.2)}
+:root[data-skin=pro] input[type=checkbox]{border-radius:3px;background:#fff;border-color:#8c98a6}
+:root[data-skin=pro] input[type=checkbox]:checked{box-shadow:none}
+:root[data-skin=pro] .btn{border-radius:4px;box-shadow:none;text-transform:none;letter-spacing:0;font-weight:600}
+:root[data-skin=pro] .btn.ghost{background:#fff;border-color:#c5cdd7;color:var(--sig)}
+:root[data-skin=pro] .top{background:#fff;border-bottom:1px solid #dfe4ea;box-shadow:none}
+:root[data-skin=pro] .top h1{color:var(--ink);text-shadow:none;letter-spacing:0}
+:root[data-skin=pro] .ring{display:none}
+:root[data-skin=pro] #clock{color:var(--ink);text-shadow:none}:root[data-skin=pro] .clk{color:var(--mute)}
+:root[data-skin=pro] .bar{background:#e3e8ee}:root[data-skin=pro] .bar i{box-shadow:none}
+:root[data-skin=pro] .bandbtn{border-radius:4px;text-transform:none;letter-spacing:0;font-weight:600}
+:root[data-skin=pro] .skin{border-color:#c5cdd7;border-radius:4px}:root[data-skin=pro] .skin button{color:#33404d;text-transform:none;letter-spacing:0;font-weight:600}:root[data-skin=pro] .skin button[aria-pressed=true]{background:var(--sig);color:#fff}
+:root[data-skin=pro] nav{background:#fff;border-bottom:1px solid #dfe4ea}
+:root[data-skin=pro] #tabs button{border-color:#d3d9e1;background:#fff;color:#33404d;border-radius:4px;text-transform:none;letter-spacing:0;font-weight:600}
+:root[data-skin=pro] #tabs button[aria-selected=true]{background:var(--sig);border-color:var(--sig);color:#fff;box-shadow:none}
+:root[data-skin=pro] #tabs button.g-week{border-color:#e6d3b3;color:#7a4600;background:#fff}
+:root[data-skin=pro] #tabs button.g-week[aria-selected=true]{background:#9a5800;border-color:#9a5800;color:#fff;box-shadow:none}
+:root[data-skin=pro] #tabs button.g-alert{border-color:#efc4c8;color:#9b1c26;background:#fff}
+:root[data-skin=pro] #tabs button.g-alert[aria-selected=true]{background:#b4232c;border-color:#b4232c;color:#fff;box-shadow:none}
+:root[data-skin=pro] #tabs button.g-ref{border-color:#d3d9e1;color:#44515e;background:#fff}
+:root[data-skin=pro] #tabs button.g-ref[aria-selected=true]{background:#55636f;border-color:#55636f;color:#fff}
+:root[data-skin=pro] .glab{letter-spacing:.04em}:root[data-skin=pro] .glab.g-day{color:#1f5fa8}:root[data-skin=pro] .glab.g-week{color:#9a5800}:root[data-skin=pro] #tabs .sep{background:#dfe4ea}
+:root[data-skin=pro] .g-day{--acc:#1f5fa8;--accR:31,95,168}:root[data-skin=pro] .g-week{--acc:#9a5800;--accR:154,88,0}:root[data-skin=pro] .g-alert{--acc:#b4232c;--accR:180,35,44}:root[data-skin=pro] .g-ref{--acc:#55636f;--accR:85,99,111}
+:root[data-skin=pro] main{background:#fff;border:1px solid #e3e7ec;border-radius:6px;margin-block:12px;padding-block:14px 8px}
+@media(max-width:700px){:root[data-skin=pro] main{border-inline:0;border-radius:0;margin-block:0}}
+:root[data-skin=pro] .panel::before{height:3px;width:44px;background:var(--acc);box-shadow:none;border-radius:2px}
+:root[data-skin=pro] .panel h2{text-shadow:none}:root[data-skin=pro] .panel h2::after{background:var(--line)}
+:root[data-skin=pro] .scope{letter-spacing:.04em;border-radius:3px;font-weight:600}
+:root[data-skin=pro] .panel input[type=checkbox]{background:#fff}
+:root[data-skin=pro] .panel input[type=checkbox]:checked,:root[data-skin=pro] .panel .btn,:root[data-skin=pro] .panel .opts button[aria-pressed=true],:root[data-skin=pro] .panel .opts button.st-act[aria-pressed=true]{box-shadow:none}
+:root[data-skin=pro] .panel .btn.ghost{background:#fff}
+:root[data-skin=pro] .step label{font-size:16px;letter-spacing:0}
+:root[data-skin=pro] .step.done label{color:#8a96a3;text-decoration-color:#8a96a3;text-decoration-thickness:1px}
+:root[data-skin=pro] .step p.whyt{background:#f3f6fa;border-color:#dfe4ea}
+:root[data-skin=pro] .step code{background:#f1f4f8;color:#1f2933;border:1px solid #e3e7ec}
+:root[data-skin=pro] .call,:root[data-skin=pro] #verdict,:root[data-skin=pro] .logbox,:root[data-skin=pro] .box,:root[data-skin=pro] .mitre article,:root[data-skin=pro] .band2,:root[data-skin=pro] .tools li{background-image:none;border-color:#dfe4ea;background-color:#f8fafc;border-radius:4px}
+:root[data-skin=pro] .panel .call:not(.warn):not(.danger),:root[data-skin=pro] .panel .band2:not(.warn){background-color:rgba(var(--accR),.05);border-color:rgba(var(--accR),.22)}
+:root[data-skin=pro] .call.warn,:root[data-skin=pro] .band2.warn,:root[data-skin=pro] #verdict.warn{background-color:#fff7e8;border-color:#f0d9ad}
+:root[data-skin=pro] .call.danger,:root[data-skin=pro] #verdict.danger{background-color:#fdf0f1;border-color:#f2c3c7;box-shadow:none}
+:root[data-skin=pro] #verdict.ok{border-color:#b9cde6;box-shadow:none;background-color:#f3f7fc}
+:root[data-skin=pro] label.f,:root[data-skin=pro] .today>span,:root[data-skin=pro] .chk,:root[data-skin=pro] .lagin,:root[data-skin=pro] .tq p{color:#33404d;letter-spacing:0}
+:root[data-skin=pro] .out{background:#f8fafc;color:#1f2933;border-color:#dfe4ea}
+:root[data-skin=pro] .opts button{background:#fff;border-color:#c5cdd7;color:#33404d;border-radius:4px}
+:root[data-skin=pro] .opts button[aria-pressed=true]{color:#fff;box-shadow:none}
+:root[data-skin=pro] .opts button.st-act[aria-pressed=true]{background:#9a5800;border-color:#9a5800}
+:root[data-skin=pro] .urg li,:root[data-skin=pro] .sev li{background:#fff;border-color:#e3e7ec}
+:root[data-skin=pro] .sev i{box-shadow:none}
+:root[data-skin=pro] .u{letter-spacing:.03em;border-radius:3px}
+:root[data-skin=pro] .u-plan{color:#6b46c1}:root[data-skin=pro] .u-none{color:#8a96a3}:root[data-skin=pro] .u-low{color:#5b6776}:root[data-skin=pro] .u-over{background:#fdf0f1}
+:root[data-skin=pro] .find{background:#fff;border-color:#dfe4ea;border-radius:4px}:root[data-skin=pro] .find>summary{color:var(--ink)}
+:root[data-skin=pro] .bya-t th,:root[data-skin=pro] .bya-t td,:root[data-skin=pro] .evt th,:root[data-skin=pro] .evt td,:root[data-skin=pro] .rl th,:root[data-skin=pro] .rl td{border-color:#dfe4ea}
+:root[data-skin=pro] .bya-t th,:root[data-skin=pro] .evt th,:root[data-skin=pro] .rl th{color:#33404d;background:#f1f4f8;letter-spacing:0}
+:root[data-skin=pro] .rowcard{background:#fff;border-color:#dfe4ea;border-radius:4px}
+:root[data-skin=pro] .paper{border:1px solid #dfe4ea;background:#fff}
+:root[data-skin=pro] .subnav button{border-color:#c5cdd7;color:#33404d;text-transform:none;letter-spacing:0;border-radius:4px}
+:root[data-skin=pro] .subnav button[aria-current=step]{background:#eaf1fa;border-color:var(--acc)}
+:root[data-skin=pro] .pn{background:#fff;border-top:1px solid #dfe4ea}
+:root[data-skin=pro] .foot{background:#eef1f5;border-top:1px solid #dfe4ea}
+:root[data-skin=pro] #toast{box-shadow:0 4px 14px rgba(0,0,0,.18);border-radius:4px}
+:root[data-skin=pro] input[type=checkbox]:checked,:root[data-skin=pro] .panel input[type=checkbox]:checked{background:var(--acc,var(--sig));border-color:var(--acc,var(--sig))}
+:root[data-skin=pro] .opts button[aria-pressed=true],:root[data-skin=pro] .panel .opts button[aria-pressed=true]{background:var(--acc,var(--sig));border-color:var(--acc,var(--sig));color:#fff}
+:root[data-skin=pro] .opts button.st-act[aria-pressed=true],:root[data-skin=pro] .panel .opts button.st-act[aria-pressed=true]{background:#9a5800;border-color:#9a5800;color:#fff}
+:root[data-skin=pro] .top h1{text-transform:capitalize}
+:root[data-skin=pro] .call strong,:root[data-skin=pro] #verdict>strong{text-transform:none;letter-spacing:0}
+@media(max-width:480px){:root[data-skin=pro] #tabs button{font-size:13.5px;padding:3px 6px}}
+:root[data-skin=pro] .stale{color:#7a4600}:root[data-skin=pro] .due #dueTxt b{color:#9a5800}
+
 @media print{body{background:#fff!important}body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea .paper{max-height:none;overflow:visible;background:#fff;padding:0}}
 </style>
 <div class="wrap pn"><button class="btn ghost" id="prev" data-act="prev">← Prev</button><button class="btn ghost" id="tipsBtn" data-act="tips" aria-pressed="false">Hide tips</button><button class="btn" id="next" data-act="next">Next →</button></div>
@@ -872,6 +951,10 @@ const load=hot=>{
  return n;
 };
 
+const setSkin=v=>{const pro=v==='pro';if(pro)document.documentElement.setAttribute('data-skin','pro');else document.documentElement.removeAttribute('data-skin');
+ try{localStorage.setItem('sdc-skin',pro?'pro':'hud');}catch(e){}
+ $$('.skin button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='pro')===pro)));
+ const m=$('#themeColor');if(m)m.setAttribute('content',pro?'#ffffff':'#050b14');};
 let toastT;
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800);};
 const copy=async(text,ta)=>{try{await navigator.clipboard.writeText(text);toast('Copied');}catch(e){if(ta){ta.focus();ta.select();}toast('Text selected. Copy it with your keyboard or a long press.');}};
@@ -1260,6 +1343,7 @@ const ACT={
  prev:()=>{const i=VIEWS.indexOf(S.view);if(i>0)show(VIEWS[i-1],true);},
  next:()=>{const i=VIEWS.indexOf(S.view);if(i<VIEWS.length-1)show(VIEWS[i+1],true);},
  tips:()=>{S.tips=!S.tips;applyTips();save();},
+ skin:b=>setSkin(b.dataset.v),
  startDay:()=>{touchDay();refresh();toast('Day started');},
  addFind:()=>{S.finds.push(NEWF());touchDay();renderFinds(S.finds.length-1);refresh();const el=$(`#f${S.finds.length-1}-id`);if(el)el.focus();},
  delFind:b=>confirmTap(b,()=>{S.finds.splice(+b.dataset.i,1);renderFinds();refresh();}),
@@ -1310,7 +1394,7 @@ const ACT={
  hDel:b=>confirmTap(b,()=>{S.history=S.history.filter(h=>h.r.date!==b.dataset.d);renderHist();save();}),
  weekNow:()=>{S.checks.week={};S.week=monday();renderSteps('vuln');renderSteps('cleanup');refresh();toast('Ready for this week');},
  newWeek:b=>confirmTap(b,()=>{S.checks.week={};S.week='';renderSteps('vuln');renderSteps('cleanup');refresh();toast('Ready for a new week');}),
- clearAll:b=>confirmTap(b,()=>{S=fresh();try{localStorage.removeItem(KEY);}catch(e){}renderAll();toast('All saved data cleared');})
+ clearAll:b=>confirmTap(b,()=>{S=fresh();try{localStorage.removeItem(KEY);localStorage.removeItem('sdc-skin');}catch(e){}setSkin('hud');renderAll();toast('All saved data cleared');})
 };
 
 document.addEventListener('click',e=>{
@@ -1368,6 +1452,7 @@ const tick=()=>{
 const start=hot=>{
  S=load(hot);
  $('#embedNote').hidden=!embedded;
+ setSkin(document.documentElement.getAttribute('data-skin')==='pro'?'pro':'hud');
  buildTabs();renderRef();renderActForm();renderAll();
  tick();setInterval(tick,1000);
  setInterval(()=>{renderStatus();},60000);
