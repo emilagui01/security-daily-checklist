@@ -41,7 +41,7 @@ I'm early in my security career and wanted one place that keeps my day consisten
 - Flags checks left over from yesterday or last week
 - Times shown in UTC with local time beside them
 - "Hide tips" shrinks every step to one line once you know the routine
-- Two themes: a dark holographic HUD look, and a calm light Pro look for the office. Your choice is remembered
+- Two themes: a holographic HUD look, and a calm dark Pro look with red accents and IBM Plex type for the office. Your choice is remembered
 - Compact layout that works on desktop and phone
 
 ## Security and privacy
@@ -65,7 +65,8 @@ Everything sits in the main folder, with no subfolders.
 | `Rajdhani-SemiBold.ttf`, `Rajdhani-Bold.ttf` | Heading and label font |
 | `TitilliumWeb-Regular.ttf`, `TitilliumWeb-SemiBold.ttf` | Body text font |
 | `ShareTechMono-Regular.ttf` | Clock and ID font |
-| `OFL-Rajdhani.txt`, `OFL-TitilliumWeb.txt`, `OFL-ShareTechMono.txt` | Font licenses |
+| `IBMPlexSans-Regular.ttf`, `IBMPlexSans-SemiBold.ttf`, `IBMPlexSansCondensed-SemiBold.ttf`, `IBMPlexMono-Regular.ttf` | Pro theme fonts |
+| `OFL-Rajdhani.txt`, `OFL-TitilliumWeb.txt`, `OFL-ShareTechMono.txt`, `OFL-IBMPlex.txt` | Font licenses |
 | `jspdf.umd.min.js`, `jspdf.plugin.autotable.min.js` | Optional. Lets the PDF button build a file directly. Without them, PDF uses the browser's Print, then Save as PDF |
 
 ## Built with
@@ -76,7 +77,7 @@ HTML, CSS and JavaScript in a single file, hosted on GitHub Pages. No frameworks
 
 Inspired by [mperlingeiro/soc-workflow](https://github.com/mperlingeiro/soc-workflow). Claude (AI) wrote the code and helped draft the step content. I directed the design and reviewed the content.
 
-Fonts: Rajdhani, Titillium Web and Share Tech Mono, used under the SIL Open Font License (license files included). Optional PDF export uses jsPDF and jsPDF-AutoTable (MIT License).
+Fonts: Rajdhani, Titillium Web, Share Tech Mono and IBM Plex, used under the SIL Open Font License (license files included). Optional PDF export uses jsPDF and jsPDF-AutoTable (MIT License).
 
 This is a learning aid and not affiliated with CrowdStrike, Lansweeper, PDQ or Wazuh, so always follow your own team's procedures.
 
